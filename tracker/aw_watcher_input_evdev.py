@@ -173,7 +173,7 @@ class InputAccumulator:
         }
 
 
-def aw_request(method: str, path: str, payload: dict | None = None) -> int:
+def aw_request(method: str, path: str, payload: dict | list | None = None) -> int:
     url = f"{API_BASE}{path}"
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"Content-Type": "application/json"} if data is not None else {}
@@ -205,13 +205,13 @@ def ensure_bucket() -> bool:
 
 def post_event(event: dict) -> bool:
     try:
-        aw_request("POST", f"/buckets/{BUCKET_ID}/events", event)
+        aw_request("POST", f"/buckets/{BUCKET_ID}/events", [event])
         return True
     except urllib.error.HTTPError as e:
         if e.code == 404:
             if ensure_bucket():
                 try:
-                    aw_request("POST", f"/buckets/{BUCKET_ID}/events", event)
+                    aw_request("POST", f"/buckets/{BUCKET_ID}/events", [event])
                     return True
                 except Exception:
                     return False
