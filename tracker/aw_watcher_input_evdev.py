@@ -68,8 +68,19 @@ MOUSE_BUTTONS = {
 }
 
 
+# Dual-monitor desktop span (3840x1080) used to normalize relative mouse deltas into [0..1]
+VIRTUAL_WIDTH = float(os.getenv("AW_VIRTUAL_WIDTH", "3840.0"))
+VIRTUAL_HEIGHT = float(os.getenv("AW_VIRTUAL_HEIGHT", "1080.0"))
+TRAIL_SAMPLE_PX = float(os.getenv("AW_TRAIL_SAMPLE_PX", "45.0"))
+TRAIL_MAX_POINTS_PER_FLUSH = 28
+
+
 class InputAccumulator:
     def __init__(self) -> None:
+        # Persistent virtual cursor across flush windows (relative-only, privacy-safe)
+        self.vx = 0.5
+        self.vy = 0.5
+        self._since_sample_px = 0.0
         self.reset()
 
     def reset(self) -> None:
@@ -86,9 +97,23 @@ class InputAccumulator:
         self.distance_px = 0.0
         self.scroll_v = 0.0
         self.scroll_h = 0.0
+        self.trail: list[list[float | int]] = []
         # Per-device pending REL_X / REL_Y within a single EV_SYN frame
         self._frame_dx: Dict[int, float] = {}
         self._frame_dy: Dict[int, float] = {}
+
+    def _push_trail_point(self, is_click: int = 0) -> None:
+        if len(self.trail) >= TRAIL_MAX_POINTS_PER_FLUSH:
+            if not is_click:
+                return
+            # Preserve clicks by replacing the oldest non-click point if full
+            for i, pt in enumerate(self.trail):
+                if pt[2] == 0:
+                    self.trail.pop(i)
+                    break
+            else:
+                return
+        self.trail.append([round(self.vx, 3), round(self.vy, 3), is_click])
 
     def on_key(self, code: int, value: int) -> None:
         # Only count initial key/button press (value == 1), ignore hold repeat (2) & release (0)
@@ -104,6 +129,7 @@ class InputAccumulator:
                 self.clicks_middle += 1
             else:
                 self.clicks_other += 1
+            self._push_trail_point(is_click=1)
         elif 1 <= code <= KEY_MAX_KEYBOARD:
             self.presses += 1
             if code == KEY_BACKSPACE:
@@ -131,7 +157,15 @@ class InputAccumulator:
         dx = self._frame_dx.pop(fd, 0.0)
         dy = self._frame_dy.pop(fd, 0.0)
         if dx or dy:
-            self.distance_px += math.hypot(dx, dy)
+            step = math.hypot(dx, dy)
+            self.distance_px += step
+            # Update relative virtual position (clamped cleanly inside viewport margins)
+            self.vx = min(0.96, max(0.04, self.vx + (dx / VIRTUAL_WIDTH)))
+            self.vy = min(0.92, max(0.08, self.vy + (dy / VIRTUAL_HEIGHT)))
+            self._since_sample_px += step
+            if self._since_sample_px >= TRAIL_SAMPLE_PX:
+                self._push_trail_point(is_click=0)
+                self._since_sample_px = 0.0
 
     def has_activity(self) -> bool:
         return (
@@ -169,6 +203,7 @@ class InputAccumulator:
                 "distance_px": round(self.distance_px, 1),
                 "scroll_v": round(self.scroll_v, 2),
                 "scroll_h": round(self.scroll_h, 2),
+                "trail": self.trail,
             },
         }
 

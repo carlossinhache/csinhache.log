@@ -1429,11 +1429,11 @@
           </div>
         </section>
 
-        <!-- HERMES-STYLE SATURATED VIOLET STAGE + INTERACTIVE CURSOR ODOMETER -->
-        <section class="stage-band" aria-label="Interactive cursor odometer">
+        <!-- HERMES-STYLE SATURATED VIOLET STAGE + REAL DESKTOP MOUSE TRAIL -->
+        <section class="stage-band" aria-label="My desktop mouse movement telemetry">
           <div class="stage-header">
-            <span class="stage-title">LIVE CURSOR ODOMETER · MOVE OR CLICK INSIDE</span>
-            <span class="stage-sub">STAGE: #751CB4 INK / #B339EC CROWN / #322947 DUSK / #FFB570 GOLD</span>
+            <span class="stage-title">MY DESKTOP MOUSE · LIVE TRAIL &amp; ODOMETER</span>
+            <span class="stage-sub" id="stageSyncMeta">EVDEV → ACTIVITYWATCH · SYNCED EVERY 60S</span>
           </div>
 
           <div class="tracker-frame">
@@ -1442,22 +1442,22 @@
                 <span class="chrome-dot gold"></span>
                 <span class="chrome-dot vivid"></span>
                 <span class="chrome-dot"></span>
-                <span style="margin-left:6px;">logger://cursor-odometer.live</span>
+                <span style="margin-left:6px;">desktop://csinhache-mouse-trail.live</span>
               </div>
-              <span>ACTIVITYWATCH + AW-WATCHER-INPUT · COUNTS ONLY</span>
+              <span>RELATIVE EVDEV PATH · PRIVACY-SAFE</span>
             </div>
 
-            <div class="canvas-wrap" id="canvasWrap">
+            <div class="canvas-wrap" id="canvasWrap" style="cursor:default;">
               <canvas id="cursorCanvas"></canvas>
-              <div class="canvas-overlay-hint" id="canvasHint">▸ MOVE OR CLICK INSIDE TO PLOT CURSOR PATH</div>
-              <div class="canvas-coords" id="canvasCoords">X: 000 · Y: 000</div>
+              <div class="canvas-overlay-hint" id="canvasHint">▸ REPLAYING MY RECENT DESKTOP MOUSE PATH</div>
+              <div class="canvas-coords" id="canvasCoords">3840×1080 VIRTUAL MAP</div>
 
               <div class="canvas-bar">
                 <div class="canvas-readout" id="liveOdometer">
-                  0.00 m cursor · 0 clicks · 0s idle
+                  Loading desktop mouse telemetry…
                 </div>
                 <div class="canvas-controls">
-                  <button type="button" class="canvas-ctrl-btn" id="btnClear">↻ Clear path</button>
+                  <button type="button" class="canvas-ctrl-btn" id="btnReplay">↻ Replay</button>
                   <button type="button" class="canvas-ctrl-btn" id="btnPause">Pause</button>
                 </div>
               </div>
@@ -2004,7 +2004,7 @@
     }
 
     /* =====================================================================
-       5. INTERACTIVE CURSOR ODOMETER CANVAS (GIF Palette: #322947 / #CAC7ED / #FFB570)
+       5. MY DESKTOP MOUSE TRAIL VISUALIZER (Real evdev path from stats.json)
        ===================================================================== */
     const canvas = document.getElementById("cursorCanvas");
     const wrap = document.getElementById("canvasWrap");
@@ -2012,34 +2012,61 @@
     const readoutEl = document.getElementById("liveOdometer");
     const coordsEl = document.getElementById("canvasCoords");
     const hintEl = document.getElementById("canvasHint");
+    const stageSyncEl = document.getElementById("stageSyncMeta");
 
-    let points = [];
-    let clicks = [];
-    let totalPixels = 0;
-    let totalClicks = 0;
+    // Normalized [x, y, isClick] points from Carlos's real desktop evdev watcher
+    let desktopTrail = [];
+    let isRealTrail = false;
+    let playIndex = 0;
     let paused = false;
-    let lastMoveTime = Date.now();
-    let userInteracted = false;
+    let lastTickMs = 0;
 
-    function seedSampleTrail(w, h) {
-      points = [];
-      clicks = [];
-      const steps = 46;
-      let prev = null;
-      let dist = 0;
+    function buildFallbackTrail() {
+      const pts = [];
+      const steps = 48;
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
-        const x = w * 0.1 + t * w * 0.8 + Math.sin(t * Math.PI * 3.5) * 28;
-        const y = h * 0.52 + Math.cos(t * Math.PI * 2.8) * (h * 0.28) + Math.sin(t * Math.PI * 6) * 10;
-        const pt = { x, y };
-        if (prev) dist += Math.hypot(pt.x - prev.x, pt.y - prev.y);
-        points.push(pt);
-        if (i === 11 || i === 26 || i === 39) clicks.push(pt);
-        prev = pt;
+        const x = 0.08 + t * 0.84 + Math.sin(t * Math.PI * 3.5) * 0.035;
+        const y = 0.52 + Math.cos(t * Math.PI * 2.8) * 0.28 + Math.sin(t * Math.PI * 6) * 0.04;
+        const click = (i === 12 || i === 27 || i === 41) ? 1 : 0;
+        pts.push([Math.min(0.96, Math.max(0.04, x)), Math.min(0.9, Math.max(0.1, y)), click]);
       }
-      totalPixels = dist;
-      totalClicks = clicks.length;
-      updateReadout();
+      return pts;
+    }
+
+    desktopTrail = buildFallbackTrail();
+    playIndex = desktopTrail.length;
+
+    function updateDesktopTrail(aw) {
+      if (!aw) return;
+      const t = aw.today || {};
+      const genTs = aw.generated_at ? Math.floor(new Date(aw.generated_at).getTime() / 1000) : null;
+      const syncAgo = genTs ? timeAgo(genTs) : "just now";
+
+      if (stageSyncEl) {
+        stageSyncEl.textContent = `LAST DESKTOP SYNC: ${syncAgo.toUpperCase()} · STATUS: ${(aw.right_now?.app_label || "ONLINE").toUpperCase()}`;
+      }
+
+      if (readoutEl) {
+        readoutEl.textContent = `${fmtMeters(t.cursor_meters || 0)} today · ${(t.clicks_total || 0).toLocaleString()} clicks · ${fmtMeters(t.scroll_meters || 0)} scroll`;
+      }
+
+      if (Array.isArray(aw.mouse_trail) && aw.mouse_trail.length >= 2) {
+        const prevLen = desktopTrail.length;
+        const prevLast = prevLen ? desktopTrail[prevLen - 1] : null;
+        const nextLast = aw.mouse_trail[aw.mouse_trail.length - 1];
+        const changed = !isRealTrail || !prevLast || prevLast[0] !== nextLast[0] || prevLast[1] !== nextLast[1] || aw.mouse_trail.length !== prevLen;
+        desktopTrail = aw.mouse_trail;
+        isRealTrail = true;
+        hintEl.textContent = `▸ LIVE DESKTOP MOUSE TRAIL (${desktopTrail.length} RECENT SAMPLES)`;
+        if (changed) {
+          playIndex = Math.min(desktopTrail.length, Math.max(2, playIndex));
+          if (playIndex >= desktopTrail.length) playIndex = 2;
+        }
+      } else {
+        hintEl.textContent = "▸ WAITING FOR NEXT DESKTOP MOUSE SAMPLE (SYNCED EVERY 60S)";
+      }
+      drawCanvas();
     }
 
     function resizeCanvas() {
@@ -2049,9 +2076,6 @@
       canvas.width = Math.max(1, Math.floor(rect.width * dpr));
       canvas.height = Math.max(1, Math.floor(rect.height * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!userInteracted) {
-        seedSampleTrail(rect.width, rect.height);
-      }
       drawCanvas();
     }
 
@@ -2063,8 +2087,8 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // Architectural grid in Periwinkle/Lavender mist
-      ctx.strokeStyle = "rgba(149, 141, 236, 0.16)";
+      // Architectural dual-monitor grid (center divider marks Monitor 1 | Monitor 2)
+      ctx.strokeStyle = "rgba(149, 141, 236, 0.14)";
       ctx.lineWidth = 1;
       const step = 28;
       ctx.beginPath();
@@ -2078,90 +2102,74 @@
       }
       ctx.stroke();
 
-      // Cursor trail in #CAC7ED Lavender Mist with #B339EC subtle glow
-      if (points.length > 1) {
-        ctx.strokeStyle = "#CAC7ED";
-        ctx.lineWidth = 1.85;
-        ctx.beginPath();
-        ctx.moveTo(points[0].x, points[0].y);
-        for (let i = 1; i < points.length; i++) {
-          ctx.lineTo(points[i].x, points[i].y);
+      // Subtle dual-monitor center seam
+      ctx.save();
+      ctx.strokeStyle = "rgba(202, 199, 237, 0.25)";
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0);
+      ctx.lineTo(w / 2, h);
+      ctx.stroke();
+      ctx.restore();
+
+      const visibleCount = Math.max(1, Math.min(desktopTrail.length, playIndex));
+      if (visibleCount > 1) {
+        for (let i = 1; i < visibleCount; i++) {
+          const prev = desktopTrail[i - 1];
+          const curr = desktopTrail[i];
+          const ageAlpha = 0.25 + 0.75 * (i / visibleCount);
+          ctx.strokeStyle = `rgba(202, 199, 237, ${ageAlpha.toFixed(2)})`;
+          ctx.lineWidth = i > visibleCount - 12 ? 2.1 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(prev[0] * w, prev[1] * h);
+          ctx.lineTo(curr[0] * w, curr[1] * h);
+          ctx.stroke();
         }
-        ctx.stroke();
-
-        const last = points[points.length - 1];
-        ctx.fillStyle = "#FFB570";
-        ctx.fillRect(last.x - 4, last.y - 4, 8, 8);
       }
 
-      // Click markers in #B339EC Crown Orchid + #FFB570 Gold center
-      for (const c of clicks) {
-        ctx.strokeStyle = "#B339EC";
-        ctx.lineWidth = 1.6;
-        ctx.strokeRect(c.x - 6, c.y - 6, 12, 12);
+      // Click markers along visible trail
+      for (let i = 0; i < visibleCount; i++) {
+        const pt = desktopTrail[i];
+        if (pt[2] === 1) {
+          const cx = pt[0] * w;
+          const cy = pt[1] * h;
+          ctx.strokeStyle = "#B339EC";
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(cx - 6, cy - 6, 12, 12);
+          ctx.fillStyle = "#FFB570";
+          ctx.fillRect(cx - 2, cy - 2, 4, 4);
+        }
+      }
+
+      // Active cursor head
+      const head = desktopTrail[visibleCount - 1];
+      if (head) {
+        const hx = head[0] * w;
+        const hy = head[1] * h;
         ctx.fillStyle = "#FFB570";
-        ctx.fillRect(c.x - 2, c.y - 2, 4, 4);
+        ctx.fillRect(hx - 4, hy - 4, 8, 8);
+        ctx.strokeStyle = "#CAC7ED";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(hx - 7, hy - 7, 14, 14);
+        coordsEl.textContent = `SAMPLE ${visibleCount}/${desktopTrail.length} · ${Math.round(head[0] * 3840)}×${Math.round(head[1] * 1080)}`;
       }
     }
 
-    function updateReadout() {
-      const meters = (totalPixels / 3780).toFixed(2);
-      const idleSec = Math.floor((Date.now() - lastMoveTime) / 1000);
-      readoutEl.textContent = `${meters} m cursor · ${totalClicks} clicks · ${idleSec}s idle`;
+    function animateTrail(now) {
+      if (!paused && desktopTrail.length > 1 && now - lastTickMs >= 75) {
+        lastTickMs = now;
+        if (playIndex < desktopTrail.length) {
+          playIndex += 1;
+          drawCanvas();
+        }
+      }
+      requestAnimationFrame(animateTrail);
     }
 
-    wrap.addEventListener("pointermove", (e) => {
-      if (paused) return;
-      const rect = wrap.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      if (!userInteracted) {
-        userInteracted = true;
-        points = [];
-        clicks = [];
-        totalPixels = 0;
-        totalClicks = 0;
-        hintEl.textContent = "▸ RECORDING LIVE SESSION CURSOR PATH";
-      }
-
-      if (points.length > 0) {
-        const prev = points[points.length - 1];
-        const dist = Math.hypot(x - prev.x, y - prev.y);
-        if (dist < 2) return;
-        totalPixels += dist;
-      }
-      points.push({ x, y });
-      if (points.length > 420) points.shift();
-
-      lastMoveTime = Date.now();
-      coordsEl.textContent = `X: ${String(Math.round(x)).padStart(3, "0")} · Y: ${String(Math.round(y)).padStart(3, "0")}`;
-      updateReadout();
-      drawCanvas();
-    });
-
-    wrap.addEventListener("pointerdown", (e) => {
-      if (paused || e.target.closest("button")) return;
-      const rect = wrap.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      clicks.push({ x, y });
-      if (clicks.length > 40) clicks.shift();
-      totalClicks += 1;
-      lastMoveTime = Date.now();
-      updateReadout();
-      drawCanvas();
-    });
-
-    document.getElementById("btnClear").addEventListener("click", () => {
-      userInteracted = true;
-      points = [];
-      clicks = [];
-      totalPixels = 0;
-      totalClicks = 0;
-      lastMoveTime = Date.now();
-      hintEl.textContent = "▸ PATH CLEARED — MOVE CURSOR TO RECORD";
-      updateReadout();
+    document.getElementById("btnReplay").addEventListener("click", () => {
+      playIndex = 1;
+      paused = false;
+      btnPause.textContent = "Pause";
       drawCanvas();
     });
 
@@ -2178,8 +2186,9 @@
       const mm = String(Math.floor((uptimeSec % 3600) / 60)).padStart(2, "0");
       const ss = String(uptimeSec % 60).padStart(2, "0");
       document.getElementById("uptimeReadout").textContent = `${hh}:${mm}:${ss}`;
-      updateReadout();
     }, 1000);
+
+    requestAnimationFrame(animateTrail);
 
     /* =====================================================================
        6. LIVE MUSIC INTEGRATION: SONORA (carlossinhache.lol) + LISTENBRAINZ (csinhache)
@@ -2469,6 +2478,7 @@
 
     function applyActivityWatchStats(aw) {
       if (!aw || !aw.today) return;
+      updateDesktopTrail(aw);
       const t = aw.today;
       const a = aw.all || t;
       const hasInput = (a.keystrokes || 0) > 0 || (a.clicks_total || 0) > 0 || (a.cursor_meters || 0) > 0;

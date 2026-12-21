@@ -265,6 +265,21 @@ def detect_right_now(win_bucket: str | None, afk_bucket: str | None, now_utc: da
     }
 
 
+def extract_mouse_trail(inp_events: List[dict], max_points: int = 180) -> List[List[Any]]:
+    """Collect the most recent normalized desktop cursor trail points in chronological order."""
+    # ActivityWatch returns newest events first; reverse to chronological order
+    points: List[List[Any]] = []
+    for ev in reversed(inp_events):
+        trail = (ev.get("data") or {}).get("trail")
+        if isinstance(trail, list):
+            for pt in trail:
+                if isinstance(pt, list) and len(pt) >= 3:
+                    points.append([float(pt[0]), float(pt[1]), int(pt[2])])
+    if len(points) > max_points:
+        points = points[-max_points:]
+    return points
+
+
 def main() -> int:
     try:
         buckets = api_get("/buckets/")
@@ -286,12 +301,17 @@ def main() -> int:
     start_week = (now_local - timedelta(days=7)).astimezone(timezone.utc)
     start_all = datetime(2020, 1, 1, tzinfo=timezone.utc)
 
+    today_inp = fetch_events(inp_bucket, start_today, now_utc)
     today_stats = summarize_range(
         fetch_events(win_bucket, start_today, now_utc),
         fetch_events(afk_bucket, start_today, now_utc),
-        fetch_events(inp_bucket, start_today, now_utc),
+        today_inp,
         local_tz,
     )
+    mouse_trail = extract_mouse_trail(today_inp, max_points=180)
+    if not mouse_trail:
+        recent_inp = fetch_events(inp_bucket, start_week, now_utc, limit=100)
+        mouse_trail = extract_mouse_trail(recent_inp, max_points=180)
     week_stats = summarize_range(
         fetch_events(win_bucket, start_week, now_utc),
         fetch_events(afk_bucket, start_week, now_utc),
@@ -314,6 +334,7 @@ def main() -> int:
             "input": bool(inp_bucket),
         },
         "right_now": detect_right_now(win_bucket, afk_bucket, now_utc),
+        "mouse_trail": mouse_trail,
         "today": today_stats,
         "week": week_stats,
         "all": all_stats,
