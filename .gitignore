@@ -1,5 +1,6 @@
-# Live generated telemetry (synced directly to VPS, never committed)
+# Live generated telemetry & synced blog feed (synced directly to VPS, never committed)
 stats.json
+posts.json
 *.tmp
 
 # Python bytecode

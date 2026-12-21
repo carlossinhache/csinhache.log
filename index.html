@@ -1,9 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>csinhache.log</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("csinhache_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Oswald:wght@300;500&display=swap" rel="stylesheet" />
@@ -30,6 +39,19 @@
       --lavender: #CAC7ED;     /* Lavender Mist (sprite highlight -> vector trace) */
       --gold: #FFB570;         /* Warm Amber Gold (sprite chain -> surgical micro-accent) */
 
+      /* Semantic tokens that adapt cleanly in Dark Mode */
+      --strip-bg: #1E162F;
+      --strip-fg: #F7F6FC;
+      --stage-band-bg: #751CB4;
+      --canvas-bg: #322947;
+      --ctrl-bg: #1E162F;
+      --btn-fill: #751CB4;
+      --btn-fill-fg: #F7F6FC;
+      --sel-bg: #751CB4;
+      --sel-fg: #F7F6FC;
+      --bar-game: #322947;
+      --bar-idle: #CAC7ED;
+
       --ink-wash: rgba(117, 28, 180, 0.06);
       --ink-wash-strong: rgba(179, 57, 236, 0.13);
 
@@ -41,14 +63,46 @@
       --gutter: clamp(16px, 3vw, 44px);
     }
 
+    [data-theme="dark"] {
+      --paper: #161024;
+      --paper-elev: #211936;
+      --ink: #C87BFF;          /* Bright Crown Orchid (7.1:1 contrast on #161024) */
+      --vivid: #B339EC;        /* Exact GIF Crown Violet */
+      --deep: #F1EFFB;         /* Crisp Lavender-White body ink */
+      --indigo: #CAC7ED;
+      --amethyst: #A79FCC;     /* Soft Periwinkle secondary text (7.2:1 contrast) */
+
+      --strip-bg: #0E0A18;
+      --strip-fg: #F1EFFB;
+      --stage-band-bg: #261842;
+      --canvas-bg: #120C1F;
+      --ctrl-bg: #1E162F;
+      --btn-fill: #751CB4;
+      --btn-fill-fg: #FFFFFF;
+      --sel-bg: #B339EC;
+      --sel-fg: #FFFFFF;
+      --bar-game: #635080;
+      --bar-idle: #322947;
+
+      --ink-wash: rgba(200, 123, 255, 0.09);
+      --ink-wash-strong: rgba(179, 57, 236, 0.22);
+      --rule: 1px dotted rgba(200, 123, 255, 0.48);
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--sel-bg);
+      color: var(--sel-fg);
+      -webkit-text-stroke-color: transparent;
     }
 
     html, body {
       margin: 0;
       padding: 0;
-      background: transparent;
+      background: var(--paper);
       color: var(--deep);
       font-family: var(--font-display);
       -webkit-font-smoothing: antialiased;
@@ -85,8 +139,8 @@
        1. TOP STATUS STRIP (#1E162F Obsidian Violet + #FFB570 Gold Pulse)
        ===================================================================== */
     .live-strip {
-      background: var(--deep);
-      color: var(--paper);
+      background: var(--strip-bg);
+      color: var(--strip-fg);
       padding: 8px var(--gutter);
       display: flex;
       flex-wrap: wrap;
@@ -96,6 +150,7 @@
       font-family: var(--font-mono);
       font-size: 11px;
       letter-spacing: 0.03em;
+      border-bottom: 1px dotted rgba(202, 199, 237, 0.22);
     }
 
     .live-strip-left {
@@ -105,12 +160,37 @@
       min-width: 0;
     }
 
+    .live-strip-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .theme-toggle {
+      appearance: none;
+      border: 1px dotted rgba(202, 199, 237, 0.45);
+      background: transparent;
+      color: var(--lavender);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--vivid);
+      border-color: var(--vivid);
+      color: #FFFFFF;
+    }
+
     .brand-mini {
       font-family: var(--font-display);
       font-weight: 800;
       font-size: 13px;
       letter-spacing: -0.02em;
-      color: var(--paper);
+      color: var(--strip-fg);
       margin-right: 4px;
     }
 
@@ -133,8 +213,8 @@
     .muted-strip { opacity: 0.72; }
 
     /* =====================================================================
-       2. THREE-SECTION TOP MENU
-          LEFT: Blog  |  MIDDLE (Default): Logger  |  RIGHT: Portfolio
+       2. THREE-SECTION TOP MENU (Aligned & Prominent)
+          LEFT: Blog  |  CENTER (Default): Logger  |  RIGHT: Portafolio
        ===================================================================== */
     .top-menu-bar {
       position: sticky;
@@ -142,16 +222,16 @@
       z-index: 40;
       background: var(--paper);
       border-bottom: var(--rule);
-      padding: 0 var(--gutter);
+      padding: 14px var(--gutter);
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: stretch;
-      min-height: 58px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: center;
     }
 
     .menu-slot {
       display: flex;
       align-items: center;
+      min-width: 0;
     }
 
     .menu-slot.slot-left { justify-content: flex-start; }
@@ -160,38 +240,41 @@
 
     .menu-btn {
       appearance: none;
-      border: 1px dotted transparent;
+      border: 1px dotted var(--ink);
       background: transparent;
       color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 9px 18px;
+      font-family: var(--font-display);
+      font-size: clamp(16px, 1.55vw, 21px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      padding: 10px clamp(18px, 2.5vw, 36px);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+      line-height: 1;
+      transition: background 0.14s ease, color 0.14s ease, border-style 0.14s ease, transform 0.12s ease;
     }
 
     .menu-btn:hover:not([aria-current="page"]) {
-      border-color: var(--ink);
       background: var(--ink-wash);
+      border-style: solid;
+      transform: translateY(-1px);
     }
 
     .menu-btn[aria-current="page"] {
-      background: var(--ink);
-      color: var(--paper);
-      border: 1px solid var(--ink);
+      background: var(--btn-fill);
+      color: var(--btn-fill-fg);
+      border: 1px solid var(--btn-fill);
     }
 
-    .menu-btn .menu-dot {
-      width: 6px;
-      height: 6px;
+    .menu-dot {
+      width: 7px;
+      height: 7px;
       background: var(--gold);
       display: none;
+      flex: none;
     }
 
     .menu-btn[aria-current="page"] .menu-dot {
@@ -272,14 +355,15 @@
     .btn:active { transform: translateY(1px); }
 
     .btn-solid {
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--paper);
+      border: 1px solid var(--btn-fill);
+      background: var(--btn-fill);
+      color: var(--btn-fill-fg);
     }
 
     .btn-solid:hover {
       background: var(--paper);
       color: var(--ink);
+      border-color: var(--ink);
     }
 
     .btn-dotted {
@@ -290,41 +374,92 @@
 
     .btn-dotted:hover {
       border-style: solid;
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--btn-fill);
+      border-color: var(--btn-fill);
+      color: var(--btn-fill-fg);
     }
 
     /* =====================================================================
        VIEW 1 (MIDDLE / DEFAULT): LOGGER
        ===================================================================== */
     .hero-top {
-      padding: clamp(22px, 3.6vw, 46px) var(--gutter) clamp(20px, 3vw, 34px);
+      padding: clamp(6px, 1.2vw, 14px) var(--gutter) clamp(20px, 2.8vw, 34px);
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) auto;
-      gap: clamp(18px, 3vw, 36px);
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+      gap: clamp(18px, 3vw, 40px);
       align-items: end;
     }
 
-    .hero-kicker {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ink);
-      margin-bottom: 10px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .hero-brand-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
     }
 
+    /* Proportional em-based stage so capa.png sits behind both words while
+       sitting.gif rests in front (arm on "csinhache", seat on ".log") */
     .hero-title {
       margin: 0;
+      padding-top: 1.25em;
+      padding-bottom: 0.56em;
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: clamp(40px, 6vw, 82px);
-      line-height: 0.88;
-      letter-spacing: -0.05em;
+      font-size: clamp(36px, 5vw, 72px);
+      line-height: 0.92;
+      letter-spacing: -0.045em;
       color: var(--ink);
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+
+    .title-main {
+      position: relative;
+      z-index: 2;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 5px var(--paper);
+    }
+
+    /* No transform / z-index on .title-ext so cape (z:1) and sprite (z:3)
+       share .hero-title's stacking context with .title-main (z:2) */
+    .title-ext {
+      position: relative;
+      top: 0.36em;
+      display: inline-block;
+      margin-left: 0.02em;
+      color: var(--ink);
+    }
+
+    .title-ext-text {
+      position: relative;
+      z-index: 2;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 5px var(--paper);
+    }
+
+    .title-ext-dot {
+      color: var(--vivid);
+    }
+
+    .hero-cape,
+    .hero-sprite {
+      position: absolute;
+      width: 2.65em;
+      height: 2.65em;
+      object-fit: contain;
+      left: -0.56em;
+      top: -1.66em;
+      pointer-events: none;
+    }
+
+    .hero-cape {
+      z-index: 1;
+    }
+
+    .hero-sprite {
+      z-index: 3;
     }
 
     .hero-title .accent-vivid {
@@ -379,8 +514,8 @@
 
     /* Hermes-style saturated color stage (#751CB4 / #B339EC border accent -> #322947 canvas) */
     .stage-band {
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--stage-band-bg);
+      color: var(--strip-fg);
       padding: clamp(18px, 2.6vw, 30px) var(--gutter);
       border-top: 3px solid var(--vivid);
       border-bottom: var(--rule);
@@ -411,7 +546,7 @@
     }
 
     .tracker-frame {
-      background: var(--dusk);
+      background: var(--canvas-bg);
       border: 1px solid rgba(202, 199, 237, 0.35);
       position: relative;
       overflow: hidden;
@@ -504,6 +639,22 @@
       pointer-events: none;
     }
 
+    .screen-tag {
+      position: absolute;
+      top: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .screen-tag.left { left: 12px; }
+    .screen-tag.right { right: 12px; }
+
     .canvas-readout {
       background: var(--vivid);
       color: #FFFFFF;
@@ -516,7 +667,7 @@
     .canvas-controls {
       display: inline-flex;
       border: 1px solid var(--lavender);
-      background: var(--deep);
+      background: var(--ctrl-bg);
       pointer-events: auto;
     }
 
@@ -538,7 +689,7 @@
 
     .canvas-ctrl-btn:hover {
       background: var(--gold);
-      color: var(--deep);
+      color: #1E162F;
     }
 
     /* 4-column Live Pulse KPI strip */
@@ -626,8 +777,8 @@
     }
 
     .range-tab[aria-pressed="true"] {
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--btn-fill);
+      color: var(--btn-fill-fg);
     }
 
     .telemetry-split {
@@ -679,9 +830,9 @@
     }
 
     .seg-code { background: var(--ink); }
-    .seg-game { background: var(--dusk); }
+    .seg-game { background: var(--bar-game); }
     .seg-music { background: var(--vivid); }
-    .seg-idle { background: var(--lavender); }
+    .seg-idle { background: var(--bar-idle); }
 
     .rhythm-axis {
       display: flex;
@@ -840,8 +991,8 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       padding: 2px 7px;
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--btn-fill);
+      color: var(--btn-fill-fg);
     }
 
     .now-badge.idle {
@@ -910,8 +1061,8 @@
     }
 
     .mini-tab[aria-pressed="true"] {
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--btn-fill);
+      color: var(--btn-fill-fg);
     }
 
     .artist-bar-list {
@@ -1172,12 +1323,81 @@
       color: var(--deep);
     }
 
+    .reader-body h2,
+    .reader-body h3,
+    .reader-body h4 {
+      margin: 26px 0 10px;
+      color: var(--ink);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .reader-body ul,
+    .reader-body ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--deep);
+    }
+
+    .reader-body blockquote {
+      margin: 0 0 16px;
+      padding: 8px 14px;
+      border-left: 3px solid var(--ink);
+      background: var(--ink-wash);
+      color: var(--indigo);
+    }
+
+    .reader-body blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .reader-body pre {
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      background: var(--deep);
+      color: var(--lavender);
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .reader-body pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+    }
+
     .reader-body code {
       font-family: var(--font-mono);
       font-size: 13.5px;
       background: var(--paper-elev);
       padding: 2px 5px;
       border: var(--rule);
+      color: var(--ink);
+    }
+
+    .reader-body a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .blog-empty {
+      padding: 22px 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--amethyst);
+    }
+
+    .blog-empty code {
+      background: var(--paper-elev);
+      border: var(--rule);
+      padding: 1px 5px;
       color: var(--ink);
     }
 
@@ -1302,11 +1522,7 @@
        ===================================================================== */
     @media (max-width: 960px) {
       .hero-top {
-        grid-template-columns: minmax(0, 1fr) auto;
-      }
-      .hero-top > div:nth-child(2) {
-        grid-column: 1 / -1;
-        order: 3;
+        grid-template-columns: 1fr;
       }
       .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1328,8 +1544,7 @@
 
     @media (max-width: 600px) {
       .menu-btn {
-        padding: 8px 11px;
-        font-size: 11.5px;
+        font-size: 13.5px;
       }
       .work-grid {
         grid-template-columns: 1fr;
@@ -1364,20 +1579,20 @@
         <span class="brand-mini">csinhache.log</span>
         <span class="muted-strip">/</span>
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span id="stripLiveText"><strong class="accent-gold">LIVE</strong> · <span class="accent-lav">Connecting to Sonora + ListenBrainz (csinhache)…</span></span>
+        <span id="stripLiveText"><strong class="accent-gold">EN VIVO</strong> · <span class="accent-lav">Conectando con Sonora y ListenBrainz (csinhache)…</span></span>
       </div>
-      <div class="muted-strip">
-        UPTIME <span id="uptimeReadout">06:14:22</span>
+      <div class="live-strip-right">
+        <span class="muted-strip">SESIÓN <span id="uptimeReadout">06:14:22</span></span>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Cambiar modo oscuro">◐ OSCURO</button>
       </div>
     </div>
 
-    <!-- 2. THREE-SECTION TOP MENU: LEFT = Blog | MIDDLE (Default) = Logger | RIGHT = Portfolio -->
-    <nav class="top-menu-bar" aria-label="Main sections">
+    <!-- 2. THREE-SECTION TOP MENU: LEFT = Blog | MIDDLE (Apex / Default) = Logger | RIGHT = Portafolio -->
+    <nav class="top-menu-bar" aria-label="Secciones principales">
       <div class="menu-slot slot-left">
-        <button type="button" class="menu-btn" data-view="blog" aria-current="false">
-          <span class="menu-dot" aria-hidden="true"></span>
+        <a class="menu-btn" href="./blog/">
           Blog
-        </button>
+        </a>
       </div>
 
       <div class="menu-slot slot-center">
@@ -1390,7 +1605,7 @@
       <div class="menu-slot slot-right">
         <button type="button" class="menu-btn" data-view="portfolio" aria-current="false">
           <span class="menu-dot" aria-hidden="true"></span>
-          Portfolio
+          Portafolio
         </button>
       </div>
     </nav>
@@ -1401,132 +1616,106 @@
            ================================================================= -->
       <div id="view-logger" class="view-panel active">
         <section class="hero-top">
-          <div>
-            <div class="hero-kicker">
-              <span>CSINHACHE.LOG · PERSONAL LOGGER</span>
-              <span>·</span>
-              <span>LIVE TELEMETRY</span>
-            </div>
-            <h1 class="hero-title">csinhache<span class="accent-vivid">.</span><br />log</h1>
+          <div class="hero-brand-col">
+            <h1 class="hero-title">
+              <span class="title-main">csinhache</span><span class="title-ext"><img class="pixel-art hero-cape" src="./assets/capa.png?v=2" alt="" aria-hidden="true" /><span class="title-ext-text"><span class="title-ext-dot">.</span>log</span><img class="pixel-art hero-sprite" src="./assets/sitting.gif?v=2" alt="Personaje pixelado descansando sobre csinhache.log" /></span>
+            </h1>
           </div>
 
           <div>
             <p class="hero-lead">
-              A live log of everything quirky my computer sees me do — cursor kilometers, idle stretches, games played, music looped, and words typed.
+              Un registro en vivo de todo lo curioso que ve mi computadora — kilómetros de mouse, ratos inactivo, juegos, música en bucle y palabras escritas.
             </p>
             <div class="hero-actions">
-              <button type="button" class="btn btn-solid" data-jump="portfolio">View Portfolio →</button>
-              <button type="button" class="btn btn-dotted" data-jump="blog">Read Blog</button>
+              <button type="button" class="btn btn-solid" data-jump="portfolio">Ver Portafolio →</button>
+              <a class="btn btn-dotted" href="./blog/">Leer Blog</a>
             </div>
-            <p class="hero-note">
-              Palette sampled directly from nerd.gif, salut.gif &amp; sitting.gif.
-            </p>
-          </div>
-
-          <div class="sprite-box">
-            <img class="pixel-art" src="./assets/sitting.gif" alt="Sitting pixel character" />
-            <span class="sprite-caption">sitting.gif · idle</span>
           </div>
         </section>
 
-        <!-- HERMES-STYLE SATURATED VIOLET STAGE + REAL DESKTOP MOUSE TRAIL -->
-        <section class="stage-band" aria-label="My desktop mouse movement telemetry">
-          <div class="stage-header">
-            <span class="stage-title">MY DESKTOP MOUSE · LIVE TRAIL &amp; ODOMETER</span>
-            <span class="stage-sub" id="stageSyncMeta">EVDEV → ACTIVITYWATCH · SYNCED EVERY 60S</span>
-          </div>
-
+        <!-- HERMES-STYLE SATURATED VIOLET STAGE + MINIMAL DESKTOP MOUSE TRAIL -->
+        <section class="stage-band" aria-label="Recorrido del mouse en mi escritorio">
           <div class="tracker-frame">
-            <div class="frame-chrome">
-              <div class="chrome-dots">
-                <span class="chrome-dot gold"></span>
-                <span class="chrome-dot vivid"></span>
-                <span class="chrome-dot"></span>
-                <span style="margin-left:6px;">desktop://csinhache-mouse-trail.live</span>
-              </div>
-              <span>RELATIVE EVDEV PATH · PRIVACY-SAFE</span>
-            </div>
-
             <div class="canvas-wrap" id="canvasWrap" style="cursor:default;">
               <canvas id="cursorCanvas"></canvas>
-              <div class="canvas-overlay-hint" id="canvasHint">▸ REPLAYING MY RECENT DESKTOP MOUSE PATH</div>
-              <div class="canvas-coords" id="canvasCoords">3840×1080 VIRTUAL MAP</div>
+              <span class="screen-tag left" aria-hidden="true">Pantalla 1</span>
+              <span class="screen-tag right" aria-hidden="true">Pantalla 2</span>
 
               <div class="canvas-bar">
                 <div class="canvas-readout" id="liveOdometer">
-                  Loading desktop mouse telemetry…
+                  0.0 m · 0 clics
                 </div>
                 <div class="canvas-controls">
-                  <button type="button" class="canvas-ctrl-btn" id="btnReplay">↻ Replay</button>
-                  <button type="button" class="canvas-ctrl-btn" id="btnPause">Pause</button>
+                  <button type="button" class="canvas-ctrl-btn" id="btnReplay">↻ Repetir</button>
+                  <button type="button" class="canvas-ctrl-btn" id="btnPause">Pausa</button>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 01 / LIVE PULSE -->
+        <!-- 01 / PULSO EN VIVO -->
         <section class="section">
           <div class="section-head">
             <div>
-              <span class="section-num">01 / DAILY VITALS</span>
-              <h2 class="section-title">Live Pulse</h2>
+              <span class="section-num">01 / SIGNOS VITALES</span>
+              <h2 class="section-title">Pulso en vivo</h2>
             </div>
             <p class="section-desc">
-              Rolled-up counters synced from local input watchers, music scrobbling, and gaming stats.
+              Contadores resumidos sincronizados desde mis sensores locales, historial musical y actividad diaria.
             </p>
           </div>
 
           <div class="kpi-grid">
             <article class="kpi-cell">
-              <div class="kpi-label"><span>Mouse Distance</span><span id="kpiMouseUnit">KM</span></div>
+              <div class="kpi-label"><span>Distancia del mouse</span><span id="kpiMouseUnit">KM</span></div>
               <div class="kpi-value" id="kpiMouseVal">1.42 km</div>
-              <div class="kpi-sub" id="kpiMouseSub">418.6 km YTD · 3,412 clicks today</div>
-              <div class="kpi-fun" id="kpiMouseFun">Roughly 14 football fields dragged across dual monitors today.</div>
+              <div class="kpi-sub" id="kpiMouseSub">418.6 km en el año · 3,412 clics hoy</div>
+              <div class="kpi-fun" id="kpiMouseFun">Aproximadamente 14 canchas de fútbol recorridas hoy entre dos monitores.</div>
             </article>
 
             <article class="kpi-cell">
-              <div class="kpi-label"><span>Words Typed</span><span>EST</span></div>
+              <div class="kpi-label"><span>Palabras escritas</span><span>EST</span></div>
               <div class="kpi-value" id="kpiWordsVal">4,820</div>
-              <div class="kpi-sub" id="kpiWordsSub">1.94M YTD · 24,100 keystrokes today</div>
-              <div class="kpi-fun" id="kpiWordsFun">74% code, 26% prose. About 24 full novels since January.</div>
+              <div class="kpi-sub" id="kpiWordsSub">1.94M en el año · 24,100 teclas hoy</div>
+              <div class="kpi-fun" id="kpiWordsFun">74% código, 26% texto. Unas 24 novelas completas desde enero.</div>
             </article>
 
             <article class="kpi-cell">
-              <div class="kpi-label"><span>Active vs. Idle</span><span id="kpiAfkTag">AFK</span></div>
+              <div class="kpi-label"><span>Activo vs. Inactivo</span><span id="kpiAfkTag">AFK</span></div>
               <div class="kpi-value" id="kpiActiveVal">6h 14m</div>
-              <div class="kpi-sub" id="kpiActiveSub">2h 41m idle (30.1% AFK ratio)</div>
-              <div class="kpi-fun" id="kpiActiveFun">Longest unbroken stare-at-the-ceiling streak: 38 minutes.</div>
+              <div class="kpi-sub" id="kpiActiveSub">2h 41m inactivo (30.1% AFK)</div>
+              <div class="kpi-fun" id="kpiActiveFun">Racha más larga mirando el techo: 38 minutos.</div>
             </article>
 
             <article class="kpi-cell">
-              <div class="kpi-label"><span>ListenBrainz</span><span>LIVE</span></div>
+              <div class="kpi-label"><span>ListenBrainz</span><span>EN VIVO</span></div>
               <div class="kpi-value" id="kpiScrobbles">114,336</div>
-              <div class="kpi-sub" id="kpiScrobbleSub">lifetime scrobbles · user: csinhache</div>
-              <div class="kpi-fun" id="kpiNowFun">Live via Sonora + ListenBrainz API.</div>
+              <div class="kpi-sub" id="kpiScrobbleSub">reproducciones totales · usuario: csinhache</div>
+              <div class="kpi-fun" id="kpiNowFun">En vivo desde Sonora y ListenBrainz.</div>
             </article>
           </div>
         </section>
 
-        <!-- 02 / QUIRKY TELEMETRY -->
+        <!-- 02 / TELEMETRÍA CURIOSA -->
         <section class="section">
           <div class="section-head">
             <div>
-              <span class="section-num">02 / RANDOM FACTS &amp; STATS</span>
-              <h2 class="section-title">Quirky Telemetry</h2>
+              <span class="section-num">02 / DATOS CURIOSOS Y ESTADÍSTICAS</span>
+              <h2 class="section-title">Telemetría curiosa</h2>
             </div>
 
-            <div class="range-tabs" role="group" aria-label="Telemetry timeframe">
-              <button type="button" class="range-tab" data-range="today" aria-pressed="true">Today</button>
-              <button type="button" class="range-tab" data-range="week" aria-pressed="false">7 Days</button>
-              <button type="button" class="range-tab" data-range="all" aria-pressed="false">All Time</button>
+            <div class="range-tabs" role="group" aria-label="Periodo de telemetría">
+              <button type="button" class="range-tab" data-range="today" aria-pressed="true">Hoy</button>
+              <button type="button" class="range-tab" data-range="week" aria-pressed="false">7 días</button>
+              <button type="button" class="range-tab" data-range="all" aria-pressed="false">Histórico</button>
             </div>
           </div>
 
           <div class="telemetry-split">
             <div class="panel-box">
               <div class="panel-title">
-                <span id="chartHeading">24-HOUR RHYTHM · TODAY</span>
+                <span id="chartHeading">RITMO 24 HORAS · HOY</span>
                 <span class="mono" id="chartTotal">TOTAL 11h 13m</span>
               </div>
 
@@ -1540,22 +1729,22 @@
               </div>
 
               <div class="legend-row">
-                <span class="legend-item"><span class="legend-sq" style="background:var(--ink)"></span>Coding / Work</span>
-                <span class="legend-item"><span class="legend-sq" style="background:var(--dusk)"></span>Gaming</span>
-                <span class="legend-item"><span class="legend-sq" style="background:var(--vivid)"></span>Music Only</span>
-                <span class="legend-item"><span class="legend-sq" style="background:var(--lavender)"></span>Idle / AFK</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--ink)"></span>Código / Trabajo</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--bar-game)"></span>Juegos</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--vivid)"></span>Solo música</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--bar-idle)"></span>Inactivo / AFK</span>
               </div>
 
               <div class="media-strip">
                 <div class="media-card">
-                  <div class="media-kicker">♫ NOW LOOPING (LISTENBRAINZ)</div>
-                  <div class="media-main" id="mediaMusicTitle">Aphex Twin — Alberto Balsalm</div>
-                  <div class="media-meta" id="mediaMusicMeta">Loop #4 · Ambient / IDM · 41 tracks today</div>
+                  <div class="media-kicker">♫ SONANDO AHORA (LISTENBRAINZ)</div>
+                  <div class="media-main" id="mediaMusicTitle">Cargando canción…</div>
+                  <div class="media-meta" id="mediaMusicMeta">Sincronizando con Sonora y ListenBrainz</div>
                 </div>
                 <div class="media-card">
-                  <div class="media-kicker">◈ RECENT GAME (STEAM + AW)</div>
-                  <div class="media-main" id="mediaGameTitle">Balatro</div>
-                  <div class="media-meta" id="mediaGameMeta">2h 18m today · 5,910 left clicks</div>
+                  <div class="media-kicker">◈ ACTIVIDAD RECIENTE (AW)</div>
+                  <div class="media-main" id="mediaGameTitle">Sin juegos hoy</div>
+                  <div class="media-meta" id="mediaGameMeta">Esperando actividad de escritorio</div>
                 </div>
               </div>
             </div>
@@ -1564,62 +1753,59 @@
           </div>
         </section>
 
-        <!-- 02B / LIVE MUSIC & LISTENBRAINZ HISTORY (csinhache) -->
+        <!-- 03 / REGISTRO MUSICAL (csinhache) -->
         <section class="section" id="music-section">
           <div class="section-head">
             <div>
-              <span class="section-num">03 / LIVE AUDIO &amp; PLAY HISTORY</span>
-              <h2 class="section-title">Listening Log</h2>
+              <span class="section-num">03 / AUDIO EN VIVO E HISTORIAL</span>
+              <h2 class="section-title">Registro musical</h2>
             </div>
             <p class="section-desc">
-              Live now-playing from <strong>Sonora</strong> paired with real play history &amp; artist stats from <strong>ListenBrainz (csinhache)</strong>.
+              Reproducción en vivo desde <strong>Sonora</strong> junto con historial y artistas más escuchados en <strong>ListenBrainz (csinhache)</strong>.
             </p>
           </div>
 
           <div class="music-grid">
             <div class="now-card">
               <div class="now-top">
-                <img class="now-art" id="nowArt" src="https://i.ytimg.com/vi/ByWlTARiikg/mqdefault.jpg" alt="Current track artwork" />
+                <img class="now-art" id="nowArt" src="https://i.ytimg.com/vi/ByWlTARiikg/mqdefault.jpg" alt="Portada de la canción actual" />
                 <div style="min-width:0;">
-                  <span class="now-badge" id="nowBadge">● LOADING SONORA…</span>
-                  <h3 class="now-title" id="nowTitle">Loading track…</h3>
+                  <span class="now-badge" id="nowBadge">● CARGANDO SONORA…</span>
+                  <h3 class="now-title" id="nowTitle">Cargando canción…</h3>
                   <div class="now-artist" id="nowArtist">csinhache · ListenBrainz</div>
                 </div>
               </div>
 
               <div class="top-artists-box">
                 <div class="top-artists-head">
-                  <span>TOP ARTISTS (LISTENBRAINZ)</span>
-                  <div class="mini-tabs" role="group" aria-label="Top artists range">
-                    <button type="button" class="mini-tab" data-lb-range="month" aria-pressed="true">Month</button>
-                    <button type="button" class="mini-tab" data-lb-range="week" aria-pressed="false">Week</button>
+                  <span>TOP ARTISTAS (LISTENBRAINZ)</span>
+                  <div class="mini-tabs" role="group" aria-label="Periodo de artistas">
+                    <button type="button" class="mini-tab" data-lb-range="month" aria-pressed="true">Mes</button>
+                    <button type="button" class="mini-tab" data-lb-range="week" aria-pressed="false">Semana</button>
                   </div>
                 </div>
                 <div class="artist-bar-list" id="topArtistsList">
-                  <div class="mono" style="font-size:11px;color:var(--amethyst);">Fetching top artists…</div>
+                  <div class="mono" style="font-size:11px;color:var(--amethyst);">Cargando artistas…</div>
                 </div>
               </div>
             </div>
 
-            <div class="history-list" id="recentListensList" aria-label="Recent ListenBrainz play history">
+            <div class="history-list" id="recentListensList" aria-label="Historial reciente de ListenBrainz">
               <div class="history-row">
-                <span class="history-track">Fetching recent listens for csinhache…</span>
-                <span class="history-time">LIVE</span>
+                <span class="history-track">Cargando escuchas recientes de csinhache…</span>
+                <span class="history-time">EN VIVO</span>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- 04 / EXTRACTED GIF PALETTE SPECIMEN -->
+        <!-- 04 / MUESTRAS DE COLOR -->
         <section class="section">
           <div class="section-head">
             <div>
-              <span class="section-num">04 / EXTRACTED SPRITE PALETTE</span>
-              <h2 class="section-title">GIF Color Specimen</h2>
+              <span class="section-num">04 / PALETA DE COLORES</span>
+              <h2 class="section-title">Muestras de color</h2>
             </div>
-            <p class="section-desc">
-              Exact dominant hex tokens sampled from <strong>nerd.gif</strong>, <strong>salut.gif</strong>, and <strong>sitting.gif</strong>, paired with #F7F6FC paper for crisp Calcite × Hermes contrast.
-            </p>
           </div>
 
           <div class="specimen-grid" id="specimenGrid"></div>
@@ -1627,45 +1813,16 @@
       </div>
 
       <!-- =================================================================
-           LEFT SECTION: BLOG (Inspired & as simple as geohot.github.io/blog/)
-           ================================================================= -->
-      <div id="view-blog" class="view-panel">
-        <div class="blog-wrap">
-          <div id="blogListView">
-            <div class="blog-header">
-              <div>
-                <h1 class="blog-heading">Posts</h1>
-                <p class="blog-tagline">A simple home for half-baked ideas, dev logs, and things I find myself repeating anyway.</p>
-              </div>
-              <img class="pixel-art blog-sprite" src="./assets/nerd.gif" alt="Nerd pixel character" />
-            </div>
-
-            <ul class="blog-list" id="blogList"></ul>
-          </div>
-
-          <article id="blogReaderView" class="blog-reader" aria-live="polite">
-            <button type="button" class="blog-back" id="blogBackBtn">← Back to Posts</button>
-            <span class="blog-date" id="readerDate"></span>
-            <h1 class="reader-title" id="readerTitle"></h1>
-            <div class="reader-body" id="readerBody"></div>
-          </article>
-        </div>
-      </div>
-
-      <!-- =================================================================
-           RIGHT SECTION: PORTFOLIO
+           RIGHT SECTION: PORTAFOLIO
            ================================================================= -->
       <div id="view-portfolio" class="view-panel">
         <div class="portfolio-hero">
-          <div class="portfolio-sprite-wrap">
-            <img class="pixel-art portfolio-sprite" src="./assets/salut.gif" alt="Saluting pixel character" />
-            <div>
-              <span class="section-num">PORTFOLIO / SELECTED WORK</span>
-              <h1 class="section-title">Things I Built</h1>
-            </div>
+          <div>
+            <span class="section-num">PORTAFOLIO / TRABAJOS SELECCIONADOS</span>
+            <h1 class="section-title">Cosas que construí</h1>
           </div>
           <p class="section-desc">
-            Tools, bots, dashboards, and experiments — each stamped with the keystrokes and mouse mileage it took to ship.
+            Herramientas, bots, paneles y experimentos — cada uno marcado con las pulsaciones y kilómetros de mouse que tomó construirlo.
           </p>
         </div>
 
@@ -1674,68 +1831,68 @@
             <article class="work-card">
               <div>
                 <div class="work-top">
-                  <span>01 / TELEMETRY &amp; WEB</span>
-                  <span class="work-badge">ACTIVE</span>
+                  <span>01 / TELEMETRÍA Y WEB</span>
+                  <span class="work-badge">ACTIVO</span>
                 </div>
-                <h3 class="work-title">csinhache.log Telemetry Pipeline</h3>
+                <h3 class="work-title">Pipeline de csinhache.log</h3>
                 <p class="work-desc">
-                  Local-first telemetry daemon bridging ActivityWatch, Lanyard, ListenBrainz, and Steam into one privacy-sanitized JSON feed powering this personal site.
+                  Sistema local-first de telemetría que conecta ActivityWatch, evdev en Wayland, Sonora y ListenBrainz en un JSON privado y limpio para este sitio.
                 </p>
               </div>
               <div class="work-telemetry">
-                <span>42h · 84,200 keystrokes · 1.8 km mouse</span>
-                <span>INSPECT →</span>
+                <span>42h · 84,200 teclas · 1.8 km de mouse</span>
+                <span>INSPECCIONAR →</span>
               </div>
             </article>
 
             <article class="work-card">
               <div>
                 <div class="work-top">
-                  <span>02 / REALTIME CHAT &amp; OVERLAYS</span>
-                  <span class="work-badge">SHIPPED</span>
+                  <span>02 / CHAT EN TIEMPO REAL Y OVERLAYS</span>
+                  <span class="work-badge">PUBLICADO</span>
                 </div>
-                <h3 class="work-title">Stream &amp; Chat Tooling</h3>
+                <h3 class="work-title">Herramientas de Stream y Chat</h3>
                 <p class="work-desc">
-                  Interactive Twitch chat bridges, fishing mini-game bots, and live stat panels engineered for low-latency event streams and playful community loops.
+                  Puentes interactivos de chat en Twitch, bots de minijuegos de pesca y paneles de estadísticas en vivo diseñados para baja latencia y comunidad.
                 </p>
               </div>
               <div class="work-telemetry">
-                <span>68h · 129k keystrokes · 3.1 km mouse</span>
-                <span>VIEW REPO →</span>
+                <span>68h · 129k teclas · 3.1 km de mouse</span>
+                <span>VER REPO →</span>
               </div>
             </article>
 
             <article class="work-card">
               <div>
                 <div class="work-top">
-                  <span>03 / UTILITIES</span>
-                  <span class="work-badge">OPEN SOURCE</span>
+                  <span>03 / UTILIDADES</span>
+                  <span class="work-badge">CÓDIGO ABIERTO</span>
                 </div>
                 <h3 class="work-title">Link Purifier</h3>
                 <p class="work-desc">
-                  Zero-bloat URL cleaner that strips tracking parameters, redirect wrappers, and noisy query strings automatically before you paste or share.
+                  Limpiador silencioso de URLs para KDE que elimina parámetros de rastreo y redirecciones automáticamente antes de pegar o compartir.
                 </p>
               </div>
               <div class="work-telemetry">
-                <span>14h · 22,400 keystrokes · 0.6 km mouse</span>
-                <span>OPEN TOOL →</span>
+                <span>14h · 22,400 teclas · 0.6 km de mouse</span>
+                <span>ABRIR →</span>
               </div>
             </article>
 
             <article class="work-card">
               <div>
                 <div class="work-top">
-                  <span>04 / DESIGN SYSTEM</span>
-                  <span class="work-badge">EXPERIMENT</span>
+                  <span>04 / SISTEMA DE DISEÑO</span>
+                  <span class="work-badge">EXPERIMENTO</span>
                 </div>
-                <h3 class="work-title">Sprite-to-Ink Palette Engine</h3>
+                <h3 class="work-title">Motor de Paletas desde Sprites</h3>
                 <p class="work-desc">
-                  Extracts dominant pixel-art palettes from animated GIFs and maps them into WCAG-verified paper/ink duotone systems with dotted architectural grids.
+                  Extrae paletas dominantes de pixel art animado y las convierte en sistemas de alto contraste papel/tinta con cuadrículas punteadas.
                 </p>
               </div>
               <div class="work-telemetry">
-                <span>19h · 36,800 keystrokes · 62 tracks looped</span>
-                <span>EXPLORE →</span>
+                <span>19h · 36,800 teclas · 62 canciones en bucle</span>
+                <span>EXPLORAR →</span>
               </div>
             </article>
           </div>
@@ -1744,16 +1901,39 @@
     </main>
 
     <footer class="site-footer">
-      <span>csinhache.log · Blog / Logger / Portfolio</span>
-      <span>Palette extracted from nerd.gif, salut.gif &amp; sitting.gif</span>
+      <span>csinhache.log · Blog / Logger / Portafolio</span>
     </footer>
   </div>
 
   <script>
     /* =====================================================================
-       1. THREE-SECTION TOP NAVIGATION (Blog | Logger [default] | Portfolio)
+       0. DARK / LIGHT THEME TOGGLE (Persisted via localStorage across / & /blog/)
        ===================================================================== */
-    const VIEWS = ["blog", "logger", "portfolio"];
+    const themeToggleBtn = document.getElementById("themeToggle");
+
+    function applyTheme(mode) {
+      const next = mode === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("csinhache_theme", next); } catch (_) {}
+      if (themeToggleBtn) {
+        themeToggleBtn.textContent = next === "dark" ? "☀ CLARO" : "◐ OSCURO";
+        themeToggleBtn.setAttribute("aria-pressed", String(next === "dark"));
+      }
+    }
+
+    if (themeToggleBtn) {
+      const initMode = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(initMode);
+      themeToggleBtn.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+    }
+
+    /* =====================================================================
+       1. TOP NAVIGATION (Logger [default] | Portfolio — Blog lives at ./blog/)
+       ===================================================================== */
+    const VIEWS = ["logger", "portfolio"];
     let activeView = "logger";
 
     function switchView(viewName) {
@@ -1762,43 +1942,50 @@
 
       VIEWS.forEach(v => {
         const panel = document.getElementById(`view-${v}`);
-        panel.classList.toggle("active", v === viewName);
+        if (panel) panel.classList.toggle("active", v === viewName);
       });
 
-      document.querySelectorAll(".menu-btn").forEach(btn => {
+      document.querySelectorAll(".menu-btn[data-view]").forEach(btn => {
         btn.setAttribute("aria-current", btn.dataset.view === viewName ? "page" : "false");
       });
 
       if (viewName === "logger") {
-        // Ensure canvas dimensions recalculate when returning to Logger
         requestAnimationFrame(resizeCanvas);
-      }
-      if (viewName === "blog") {
-        closeBlogPost();
       }
     }
 
-    document.querySelectorAll(".menu-btn").forEach(btn => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    document.querySelectorAll(".menu-btn[data-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        switchView(btn.dataset.view);
+        if (btn.dataset.view === "portfolio") {
+          history.replaceState(null, "", "#portfolio");
+        } else {
+          history.replaceState(null, "", window.location.pathname);
+        }
+      });
     });
 
     document.querySelectorAll("[data-jump]").forEach(btn => {
       btn.addEventListener("click", () => switchView(btn.dataset.jump));
     });
 
+    if (window.location.hash === "#portfolio") {
+      switchView("portfolio");
+    }
+
     /* =====================================================================
        2. EXTRACTED GIF PALETTE SPECIMEN (9 exact colors from the 3 GIFs)
        ===================================================================== */
     const GIF_SWATCHES = [
-      { hex: "#751CB4", name: "Royal Ink (7.4:1)" },
-      { hex: "#B339EC", name: "Crown Orchid" },
-      { hex: "#635080", name: "Amethyst (39%)" },
-      { hex: "#453B73", name: "Deep Indigo" },
-      { hex: "#322947", name: "Dusk Stage" },
-      { hex: "#1E162F", name: "Obsidian Ink" },
-      { hex: "#958DEC", name: "Periwinkle" },
-      { hex: "#CAC7ED", name: "Lavender Mist" },
-      { hex: "#FFB570", name: "Gold Spark" }
+      { hex: "#751CB4", name: "Tinta real" },
+      { hex: "#B339EC", name: "Orquídea" },
+      { hex: "#635080", name: "Amatista" },
+      { hex: "#453B73", name: "Índigo" },
+      { hex: "#322947", name: "Nocturno" },
+      { hex: "#1E162F", name: "Obsidiana" },
+      { hex: "#958DEC", name: "Pervinca" },
+      { hex: "#CAC7ED", name: "Lavanda" },
+      { hex: "#FFB570", name: "Dorado" }
     ];
 
     document.getElementById("specimenGrid").innerHTML = GIF_SWATCHES.map(s => `
@@ -1810,97 +1997,16 @@
     `).join("");
 
     /* =====================================================================
-       3. BLOG POSTS (Ultra-simple geohot.github.io/blog/ style)
-       ===================================================================== */
-    const BLOG_POSTS = [
-      {
-        date: "Dec 20, 2026",
-        title: "Why I measure my mouse in kilometers",
-        body: [
-          "Most personal sites read like a LinkedIn PDF with nicer fonts. I wanted mine to feel more like a tiny diagnostic panel wired to my desk.",
-          "If you run <code>aw-watcher-input</code> locally, you quickly learn two humbling facts: your cursor travels over a kilometer on an ordinary workday, and roughly one in nine keystrokes is Backspace.",
-          "None of that data needs to be creepy or invasive. Aggregate the totals locally, strip every window title, and publish a 2 KB JSON blob. Suddenly your homepage has a heartbeat."
-        ]
-      },
-      {
-        date: "Dec 14, 2026",
-        title: "Stealing palettes from your own pixel art",
-        body: [
-          "Picking website colors from a blank color wheel usually ends in the same generic slate-and-blue SaaS template.",
-          "Instead, I pulled the exact hex histogram out of three 512px pixel sprites sitting in my Projects folder. A muted amethyst body, a loud electric-violet crown, obsidian outlines, and a single 0.5% amber gold necklace.",
-          "Put that ink on warm archival paper with 1px dotted borders and the whole site immediately feels like it belongs to an actual person."
-        ]
-      },
-      {
-        date: "Dec 02, 2026",
-        title: "Simple blogs outlive fancy frameworks",
-        body: [
-          "Look at geohot's blog: a date, a title, and plain paragraphs. No hero banners, no newsletter popups, no reading-time badges pretending to care about your schedule.",
-          "The less ceremony it takes to publish a thought, the more honest thoughts actually get written."
-        ]
-      },
-      {
-        date: "Nov 19, 2026",
-        title: "Idle time is underrated",
-        body: [
-          "Every productivity tracker treats AFK minutes like a moral failure. My longest idle streaks almost always happen right before I solve an annoying bug.",
-          "Logging idle time right next to coding hours is my tiny protest against hustle dashboards."
-        ]
-      },
-      {
-        date: "Nov 04, 2026",
-        title: "Notes on building small Twitch & web tools",
-        body: [
-          "Small single-purpose tools are the best playground for learning real systems: WebSockets, rate limits, state persistence, and UI that holds up when chat tries to break it.",
-          "Ship the tiny weird thing first. Polish the palette second."
-        ]
-      }
-    ];
-
-    const blogListEl = document.getElementById("blogList");
-    const blogListView = document.getElementById("blogListView");
-    const blogReaderView = document.getElementById("blogReaderView");
-
-    blogListEl.innerHTML = BLOG_POSTS.map((post, idx) => `
-      <li class="blog-item">
-        <span class="blog-date">${post.date}</span>
-        <button type="button" class="blog-link" data-post="${idx}">${post.title}</button>
-      </li>
-    `).join("");
-
-    function openBlogPost(idx) {
-      const post = BLOG_POSTS[idx];
-      if (!post) return;
-      document.getElementById("readerDate").textContent = post.date;
-      document.getElementById("readerTitle").textContent = post.title;
-      document.getElementById("readerBody").innerHTML = post.body.map(p => `<p>${p}</p>`).join("");
-      blogListView.style.display = "none";
-      blogReaderView.classList.add("open");
-    }
-
-    function closeBlogPost() {
-      blogReaderView.classList.remove("open");
-      blogListView.style.display = "block";
-    }
-
-    blogListEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-post]");
-      if (btn) openBlogPost(Number(btn.dataset.post));
-    });
-
-    document.getElementById("blogBackBtn").addEventListener("click", closeBlogPost);
-
-    /* =====================================================================
-       4. QUIRKY TELEMETRY DATA & TIMEFRAME TABS
+       3. TELEMETRÍA CURIOSA Y PESTAÑAS DE PERIODO
        ===================================================================== */
     const TELEMETRY_DATA = {
       today: {
-        heading: "24-HOUR RHYTHM · TODAY",
+        heading: "RITMO 24 HORAS · HOY",
         total: "TOTAL 11h 13m",
-        musicTitle: "Aphex Twin — Alberto Balsalm",
-        musicMeta: "Loop #4 · Ambient / IDM · 41 tracks today",
-        gameTitle: "Balatro",
-        gameMeta: "2h 18m today · 5,910 left clicks",
+        musicTitle: "Sincronizando…",
+        musicMeta: "En vivo desde Sonora y ListenBrainz",
+        gameTitle: "Sin juegos registrados hoy",
+        gameMeta: "Esperando actividad de escritorio",
         hours: [
           [10,25,15,5],[0,15,10,5],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],
           [0,0,0,0],[0,0,10,5],[25,0,20,10],[55,0,15,10],[70,0,10,8],[65,0,10,12],
@@ -1908,22 +2014,20 @@
           [15,0,20,35],[25,20,15,10],[40,30,15,8],[20,55,10,5],[15,45,15,10],[30,15,20,10]
         ],
         quirks: [
-          { k: "Backspace-to-character ratio", v: "11.4%", n: "mildly indecisive (2,747 backspaces today)" },
-          { k: "Most-pressed key (excl. Space)", v: "E · 2,190", n: "runner-up: Backspace, then T and Enter" },
-          { k: "Scroll wheel distance", v: "18.3 m", n: "roughly 6 floors of an elevator shaft" },
-          { k: "Clicks (Left / Right / Mid)", v: "3,412 / 289 / 94", n: "middle-click exclusively for closing tabs" },
-          { k: "Longest idle streak", v: "38 min", n: "12:14–12:52 · either lunch or deep thought" },
-          { k: "Peak typing burst", v: "118 WPM", n: "logged at 23:14 in chat" },
-          { k: "Gaming-to-coding ratio", v: "1 : 2.7", n: "healthy-ish equilibrium" }
+          { k: "Ratio de retroceso (Backspace)", v: "11.4%", n: "moderadamente indeciso" },
+          { k: "Distancia de la rueda (scroll)", v: "18.3 m", n: "aprox. 6 pisos de edificio" },
+          { k: "Clics (Izq / Der / Medio)", v: "3,412 / 289 / 94", n: "clic medio casi exclusivo para cerrar pestañas" },
+          { k: "Racha más larga inactivo", v: "38 min", n: "almuerzo o pensando en voz baja" },
+          { k: "Proporción juegos / código", v: "1 : 2.7", n: "equilibrio razonable" }
         ]
       },
       week: {
-        heading: "WEEKLY RHYTHM · AVG BY HOUR (7D)",
+        heading: "RITMO SEMANAL · 7 DÍAS",
         total: "TOTAL 74h 40m",
-        musicTitle: "Boards of Canada — Roygbiv",
-        musicMeta: "294 tracks scrobbled · 31h 10m audio",
-        gameTitle: "Balatro + Hades II",
-        gameMeta: "14.2h total · 38,410 left clicks",
+        musicTitle: "Sincronizando…",
+        musicMeta: "ListenBrainz (csinhache)",
+        gameTitle: "Sin juegos registrados",
+        gameMeta: "Últimos 7 días",
         hours: [
           [18,30,15,8],[10,20,12,5],[0,5,5,2],[0,0,0,0],[0,0,0,0],[0,0,0,0],
           [0,0,0,0],[5,0,15,8],[30,0,20,12],[62,0,15,10],[74,0,12,8],[68,0,10,14],
@@ -1931,22 +2035,19 @@
           [22,10,22,28],[30,24,18,12],[45,28,16,8],[28,48,14,8],[22,42,16,10],[35,20,18,10]
         ],
         quirks: [
-          { k: "Mouse mileage (7 days)", v: "9.84 km", n: "a crisp 10K run exclusively with the right wrist" },
-          { k: "Words typed (7 days)", v: "34,120", n: "≈ half a novella · 170,600 keystrokes" },
-          { k: "Total idle / AFK time", v: "17h 52m", n: "screensaver earned its keep" },
-          { k: "Scroll wheel distance", v: "132.4 m", n: "taller than the Great Pyramid of Giza" },
-          { k: "Music genre breakdown", v: "41% Ambient", n: "IDM 29% · Shoegaze 18% · Game OST 12%" },
-          { k: "Most-used shortcut", v: "Ctrl+C / V", n: "copied 842 times · pasted 911 times" },
-          { k: "Commit peak hour", v: "22:00–23:59", n: "38% of git commits happen after 10 PM" }
+          { k: "Recorrido del mouse (7 días)", v: "9.84 km", n: "casi una carrera de 10K con la muñeca" },
+          { k: "Palabras escritas (7 días)", v: "34,120", n: "media novela corta" },
+          { k: "Tiempo total inactivo / AFK", v: "17h 52m", n: "el salvapantallas se ganó el sueldo" },
+          { k: "Distancia de la rueda (scroll)", v: "132.4 m", n: "más alto que la Gran Pirámide" }
         ]
       },
       all: {
-        heading: "LIFETIME RHYTHM · CHRONOTYPE (2026)",
+        heading: "RITMO HISTÓRICO · TODO EL TIEMPO",
         total: "TOTAL 2,840h",
-        musicTitle: "Top Artist: Aphex Twin (1,420 plays)",
-        musicMeta: "14,890 tracks scrobbled · 892h listening",
-        gameTitle: "Top Game: Factorio (218h)",
-        gameMeta: "Followed by Balatro (94h) & Celeste (61h)",
+        musicTitle: "Sincronizando…",
+        musicMeta: "ListenBrainz (csinhache)",
+        gameTitle: "Historial acumulado",
+        gameMeta: "ActivityWatch local",
         hours: [
           [24,32,14,8],[14,22,10,6],[4,10,6,2],[0,0,0,0],[0,0,0,0],[0,0,0,0],
           [0,0,0,0],[8,0,12,6],[34,0,18,10],[60,0,15,10],[72,0,12,8],[66,0,12,14],
@@ -1954,13 +2055,10 @@
           [28,16,18,22],[34,26,16,10],[48,30,14,8],[36,44,14,8],[30,40,16,8],[38,24,18,8]
         ],
         quirks: [
-          { k: "Lifetime cursor mileage", v: "418.6 km", n: "roughly Tokyo to Osaka on a mouse pad" },
-          { k: "Total words typed (YTD)", v: "1,942,800", n: "≈ 24 full-length novels · 9.7M keystrokes" },
-          { k: "Total mouse clicks", v: "1,482,910", n: "1.31M left · 118k right · 54k middle" },
-          { k: "Total idle / AFK logged", v: "612 hours", n: "25.5 full days staring out the window" },
-          { k: "Scroll distance (YTD)", v: "5.42 km", n: "nearly Mt. Kilimanjaro vertically scrolled" },
-          { k: "Most-pressed key (YTD)", v: "E · 842,110", n: "Spacebar excluded (1.42M presses)" },
-          { k: "Keyboard switches worn", v: "9.71M", n: "still well under the 50M Cherry MX rating" }
+          { k: "Distancia histórica del cursor", v: "418.6 km", n: "acumulado en escritorio" },
+          { k: "Palabras totales escritas", v: "1,942,800", n: "estimado por pulsaciones" },
+          { k: "Clics totales", v: "1,482,910", n: "izquierdo, derecho y medio" },
+          { k: "Tiempo total inactivo", v: "612 horas", n: "pensar también cuenta" }
         ]
       }
     };
@@ -1981,7 +2079,7 @@
       document.getElementById("rhythmChart").innerHTML = d.hours.map(([code, game, music, idle], hr) => {
         const label = `${String(hr).padStart(2, "0")}:00`;
         return `
-          <div class="rhythm-col" title="${label} — Code ${code}%, Game ${game}%, Music ${music}%, Idle ${idle}%">
+          <div class="rhythm-col" title="${label} — Código ${code}%, Juegos ${game}%, Música ${music}%, Inactivo ${idle}%">
             ${code ? `<div class="rhythm-seg seg-code" style="height:${code}%"></div>` : ""}
             ${game ? `<div class="rhythm-seg seg-game" style="height:${game}%"></div>` : ""}
             ${music ? `<div class="rhythm-seg seg-music" style="height:${music}%"></div>` : ""}
@@ -2010,9 +2108,6 @@
     const wrap = document.getElementById("canvasWrap");
     const ctx = canvas.getContext("2d");
     const readoutEl = document.getElementById("liveOdometer");
-    const coordsEl = document.getElementById("canvasCoords");
-    const hintEl = document.getElementById("canvasHint");
-    const stageSyncEl = document.getElementById("stageSyncMeta");
 
     // Normalized [x, y, isClick] points from Carlos's real desktop evdev watcher
     let desktopTrail = [];
@@ -2040,15 +2135,9 @@
     function updateDesktopTrail(aw) {
       if (!aw) return;
       const t = aw.today || {};
-      const genTs = aw.generated_at ? Math.floor(new Date(aw.generated_at).getTime() / 1000) : null;
-      const syncAgo = genTs ? timeAgo(genTs) : "just now";
-
-      if (stageSyncEl) {
-        stageSyncEl.textContent = `LAST DESKTOP SYNC: ${syncAgo.toUpperCase()} · STATUS: ${(aw.right_now?.app_label || "ONLINE").toUpperCase()}`;
-      }
 
       if (readoutEl) {
-        readoutEl.textContent = `${fmtMeters(t.cursor_meters || 0)} today · ${(t.clicks_total || 0).toLocaleString()} clicks · ${fmtMeters(t.scroll_meters || 0)} scroll`;
+        readoutEl.textContent = `${fmtMeters(t.cursor_meters || 0)} · ${(t.clicks_total || 0).toLocaleString()} clics`;
       }
 
       if (Array.isArray(aw.mouse_trail) && aw.mouse_trail.length >= 2) {
@@ -2058,13 +2147,10 @@
         const changed = !isRealTrail || !prevLast || prevLast[0] !== nextLast[0] || prevLast[1] !== nextLast[1] || aw.mouse_trail.length !== prevLen;
         desktopTrail = aw.mouse_trail;
         isRealTrail = true;
-        hintEl.textContent = `▸ LIVE DESKTOP MOUSE TRAIL (${desktopTrail.length} RECENT SAMPLES)`;
         if (changed) {
           playIndex = Math.min(desktopTrail.length, Math.max(2, playIndex));
           if (playIndex >= desktopTrail.length) playIndex = 2;
         }
-      } else {
-        hintEl.textContent = "▸ WAITING FOR NEXT DESKTOP MOUSE SAMPLE (SYNCED EVERY 60S)";
       }
       drawCanvas();
     }
@@ -2151,7 +2237,6 @@
         ctx.strokeStyle = "#CAC7ED";
         ctx.lineWidth = 1;
         ctx.strokeRect(hx - 7, hy - 7, 14, 14);
-        coordsEl.textContent = `SAMPLE ${visibleCount}/${desktopTrail.length} · ${Math.round(head[0] * 3840)}×${Math.round(head[1] * 1080)}`;
       }
     }
 
@@ -2169,14 +2254,14 @@
     document.getElementById("btnReplay").addEventListener("click", () => {
       playIndex = 1;
       paused = false;
-      btnPause.textContent = "Pause";
+      btnPause.textContent = "Pausa";
       drawCanvas();
     });
 
     const btnPause = document.getElementById("btnPause");
     btnPause.addEventListener("click", () => {
       paused = !paused;
-      btnPause.textContent = paused ? "Resume" : "Pause";
+      btnPause.textContent = paused ? "Reanudar" : "Pausa";
     });
 
     let uptimeSec = 6 * 3600 + 14 * 60 + 22;
@@ -2254,10 +2339,10 @@
     function timeAgo(unixSec) {
       if (!unixSec) return "";
       const diff = Math.max(0, Math.floor(Date.now() / 1000) - unixSec);
-      if (diff < 60) return `${diff}s ago`;
-      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-      return `${Math.floor(diff / 86400)}d ago`;
+      if (diff < 60) return `hace ${diff}s`;
+      if (diff < 3600) return `hace ${Math.floor(diff / 60)}m`;
+      if (diff < 86400) return `hace ${Math.floor(diff / 3600)}h`;
+      return `hace ${Math.floor(diff / 86400)}d`;
     }
 
     function renderNowPlaying(track) {
@@ -2272,15 +2357,15 @@
 
       if (!track) {
         badgeEl.className = "now-badge idle";
-        badgeEl.textContent = "○ NOTHING PLAYING";
-        titleEl.textContent = "Silent right now";
+        badgeEl.textContent = "○ SIN REPRODUCIR";
+        titleEl.textContent = "Silencio por ahora";
         artistEl.textContent = "ListenBrainz: csinhache";
         return;
       }
 
       const playing = Boolean(track.isPlaying);
       badgeEl.className = playing ? "now-badge" : "now-badge idle";
-      badgeEl.textContent = playing ? "● NOW PLAYING · SONORA" : "○ LAST PLAYED · SONORA";
+      badgeEl.textContent = playing ? "● SONANDO AHORA · SONORA" : "○ ÚLTIMA CANCIÓN · SONORA";
 
       const safeTitle = escapeHtml(track.title);
       const safeArtist = escapeHtml(track.artist);
@@ -2299,13 +2384,13 @@
         artEl.style.display = "block";
       }
 
-      const labelWord = playing ? "LISTENING" : "LAST PLAYED";
+      const labelWord = playing ? "ESCUCHANDO" : "ÚLTIMA CANCIÓN";
       stripEl.innerHTML = `<strong class="accent-gold">${labelWord}</strong> · <span class="accent-lav">${safeArtist} — ${safeTitle}</span>`;
-      kpiFunEl.textContent = `${playing ? "Spinning now" : "Last spun"}: ${track.artist} — ${track.title}`;
+      kpiFunEl.textContent = `${playing ? "Sonando ahora" : "Última canción"}: ${track.artist} — ${track.title}`;
 
       if (mediaTitleEl) mediaTitleEl.textContent = `${track.artist} — ${track.title}`;
       if (mediaMetaEl) {
-        mediaMetaEl.textContent = `${playing ? "Live via Sonora" : "Last played via Sonora"} · ${liveMusicState.scrobbleCount.toLocaleString()} ListenBrainz plays`;
+        mediaMetaEl.textContent = `${playing ? "En vivo desde Sonora" : "Última en Sonora"} · ${liveMusicState.scrobbleCount.toLocaleString()} escuchas en ListenBrainz`;
       }
     }
 
@@ -2318,7 +2403,7 @@
       const listEl = document.getElementById("topArtistsList");
       const artists = liveMusicState.artistsByRange[rangeKey];
       if (!artists || !artists.length) {
-        listEl.innerHTML = `<div class="mono" style="font-size:11px;color:var(--amethyst);">No stats computed for this range yet.</div>`;
+        listEl.innerHTML = `<div class="mono" style="font-size:11px;color:var(--amethyst);">Aún no hay estadísticas para este periodo.</div>`;
         return;
       }
 
@@ -2328,7 +2413,7 @@
         return `
           <div class="artist-row">
             <span class="artist-name">${escapeHtml(a.artist_name)}</span>
-            <span class="artist-count">${(a.listen_count || 0).toLocaleString()} plays</span>
+            <span class="artist-count">${(a.listen_count || 0).toLocaleString()} repr.</span>
             <div class="artist-track"><div class="artist-fill" style="width:${pct}%"></div></div>
           </div>
         `;
@@ -2338,15 +2423,15 @@
     function renderRecentListens(listens) {
       const container = document.getElementById("recentListensList");
       if (!listens || !listens.length) {
-        container.innerHTML = `<div class="history-row"><span class="history-track">No recent listens found.</span><span class="history-time">—</span></div>`;
+        container.innerHTML = `<div class="history-row"><span class="history-track">Sin escuchas recientes.</span><span class="history-time">—</span></div>`;
         return;
       }
 
       container.innerHTML = listens.slice(0, 7).map(item => {
         const meta = item.track_metadata || {};
         const info = meta.additional_info || {};
-        const title = meta.track_name || "Untitled";
-        const artist = meta.artist_name || "Unknown Artist";
+        const title = meta.track_name || "Sin título";
+        const artist = meta.artist_name || "Artista desconocido";
         const release = meta.release_name || "";
         const url = info.origin_url || (info.youtube_id ? `https://music.youtube.com/watch?v=${info.youtube_id}` : "");
         const client = info.media_player || info.submission_client || "ListenBrainz";
@@ -2356,7 +2441,7 @@
           : safeTitle;
         const subParts = [artist];
         if (release && release.toLowerCase() !== title.toLowerCase()) subParts.push(release);
-        subParts.push(client.includes("lastfm") ? "Last.fm import" : client);
+        subParts.push(client.includes("lastfm") ? "Importado de Last.fm" : client);
 
         return `
           <div class="history-row">
@@ -2420,7 +2505,7 @@
             liveMusicState.scrobbleCount = count;
             const estHours = Math.round((count * 3.35) / 60);
             document.getElementById("kpiScrobbles").textContent = count.toLocaleString();
-            document.getElementById("kpiScrobbleSub").textContent = `~${estHours.toLocaleString()}h est. · user: ${LB_USER}`;
+            document.getElementById("kpiScrobbleSub").textContent = `~${estHours.toLocaleString()}h est. · usuario: ${LB_USER}`;
           }
         }
 
@@ -2494,20 +2579,20 @@
       if (hasInput) {
         document.getElementById("kpiMouseVal").textContent = fmtMeters(t.cursor_meters);
         document.getElementById("kpiMouseUnit").textContent = t.cursor_meters >= 1000 ? "KM" : "M";
-        document.getElementById("kpiMouseSub").textContent = `${fmtMeters(a.cursor_meters)} total · ${t.clicks_total.toLocaleString()} clicks today`;
-        document.getElementById("kpiMouseFun").textContent = `Live from ActivityWatch evdev (${t.clicks_left}L / ${t.clicks_right}R / ${t.clicks_middle}M).`;
+        document.getElementById("kpiMouseSub").textContent = `${fmtMeters(a.cursor_meters)} total · ${t.clicks_total.toLocaleString()} clics hoy`;
+        document.getElementById("kpiMouseFun").textContent = `En vivo desde ActivityWatch evdev (${t.clicks_left}I / ${t.clicks_right}D / ${t.clicks_middle}M).`;
 
         document.getElementById("kpiWordsVal").textContent = t.words_est.toLocaleString();
-        document.getElementById("kpiWordsSub").textContent = `${a.words_est.toLocaleString()} total · ${t.keystrokes.toLocaleString()} keystrokes today`;
-        document.getElementById("kpiWordsFun").textContent = `Backspace ratio: ${t.backspace_ratio_pct}% (${t.backspaces.toLocaleString()} backspaces today).`;
+        document.getElementById("kpiWordsSub").textContent = `${a.words_est.toLocaleString()} total · ${t.keystrokes.toLocaleString()} teclas hoy`;
+        document.getElementById("kpiWordsFun").textContent = `Ratio de retroceso: ${t.backspace_ratio_pct}% (${t.backspaces.toLocaleString()} borrados hoy).`;
       }
 
       if (hasTime) {
         const totalToday = t.active_seconds + t.idle_seconds;
         const afkPct = totalToday > 0 ? ((t.idle_seconds / totalToday) * 100).toFixed(1) : "0.0";
         document.getElementById("kpiActiveVal").textContent = fmtDuration(t.active_seconds);
-        document.getElementById("kpiActiveSub").textContent = `${fmtDuration(t.idle_seconds)} idle (${afkPct}% AFK ratio)`;
-        document.getElementById("kpiActiveFun").textContent = `Longest AFK stretch today: ${fmtDuration(t.longest_idle_seconds)} · Now: ${aw.right_now?.app_label || "Online"}.`;
+        document.getElementById("kpiActiveSub").textContent = `${fmtDuration(t.idle_seconds)} inactivo (${afkPct}% AFK)`;
+        document.getElementById("kpiActiveFun").textContent = `Mayor pausa AFK hoy: ${fmtDuration(t.longest_idle_seconds)} · Ahora: ${aw.right_now?.app_label || "En línea"}.`;
       }
 
       if (!hasInput && !hasTime) return;
@@ -2519,29 +2604,29 @@
         const cats = src.categories_seconds || {};
         const totalSec = src.active_seconds + src.idle_seconds;
         const headingMap = {
-          today: "24-HOUR RHYTHM · TODAY (LIVE AW)",
-          week: "WEEKLY RHYTHM · 7 DAYS (LIVE AW)",
-          all: "LIFETIME RHYTHM · ALL TIME (LIVE AW)"
+          today: "RITMO 24 HORAS · HOY (AW EN VIVO)",
+          week: "RITMO SEMANAL · 7 DÍAS (AW EN VIVO)",
+          all: "RITMO HISTÓRICO · TODO EL TIEMPO (AW EN VIVO)"
         };
         const codeS = cats.coding || 0;
         const gameS = cats.gaming || 0;
-        const ratio = gameS > 0 ? `1 : ${(codeS / gameS).toFixed(1)}` : (codeS > 0 ? "100% coding" : "0m logged");
+        const ratio = gameS > 0 ? `1 : ${(codeS / gameS).toFixed(1)}` : (codeS > 0 ? "100% código" : "0m registrados");
 
         TELEMETRY_DATA[rk] = {
           ...TELEMETRY_DATA[rk],
           heading: headingMap[rk],
           total: `TOTAL ${fmtDuration(totalSec)}`,
-          gameTitle: gameS > 0 ? `Gaming (${fmtDuration(gameS)})` : "No gaming logged yet",
-          gameMeta: `Coding ${fmtDuration(codeS)} · Browsing ${fmtDuration(cats.browsing || 0)}`,
+          gameTitle: gameS > 0 ? `Juegos (${fmtDuration(gameS)})` : "Sin juegos registrados",
+          gameMeta: `Código ${fmtDuration(codeS)} · Navegador ${fmtDuration(cats.browsing || 0)}`,
           hours: Array.isArray(src.hours_24) && src.hours_24.length === 24 ? src.hours_24 : TELEMETRY_DATA[rk].hours,
           quirks: [
-            { k: "Cursor distance", v: fmtMeters(src.cursor_meters), n: "Euclidean evdev travel across dual 1080p displays" },
-            { k: "Words typed (est.)", v: src.words_est.toLocaleString(), n: `${src.keystrokes.toLocaleString()} keystrokes (privacy-safe counts only)` },
-            { k: "Backspace-to-character ratio", v: `${src.backspace_ratio_pct}%`, n: `${src.backspaces.toLocaleString()} backspaces logged` },
-            { k: "Clicks (Left / Right / Mid)", v: `${src.clicks_left.toLocaleString()} / ${src.clicks_right.toLocaleString()} / ${src.clicks_middle.toLocaleString()}`, n: `${src.clicks_total.toLocaleString()} total clicks` },
-            { k: "Scroll wheel distance", v: fmtMeters(src.scroll_meters), n: "Vertical + horizontal wheel travel" },
-            { k: "Longest idle streak", v: fmtDuration(src.longest_idle_seconds), n: `${fmtDuration(src.idle_seconds)} total AFK` },
-            { k: "Gaming-to-coding ratio", v: ratio, n: `Active: ${fmtDuration(src.active_seconds)}` }
+            { k: "Distancia del cursor", v: fmtMeters(src.cursor_meters), n: "Recorrido euclidiano evdev en dos monitores 1080p" },
+            { k: "Palabras escritas (est.)", v: src.words_est.toLocaleString(), n: `${src.keystrokes.toLocaleString()} pulsaciones (solo conteos, sin registrar texto)` },
+            { k: "Ratio de retroceso (Backspace)", v: `${src.backspace_ratio_pct}%`, n: `${src.backspaces.toLocaleString()} borrados registrados` },
+            { k: "Clics (Izq / Der / Medio)", v: `${src.clicks_left.toLocaleString()} / ${src.clicks_right.toLocaleString()} / ${src.clicks_middle.toLocaleString()}`, n: `${src.clicks_total.toLocaleString()} clics totales` },
+            { k: "Distancia de la rueda (scroll)", v: fmtMeters(src.scroll_meters), n: "Desplazamiento vertical y horizontal" },
+            { k: "Racha más larga inactivo", v: fmtDuration(src.longest_idle_seconds), n: `${fmtDuration(src.idle_seconds)} inactivo en total` },
+            { k: "Proporción juegos / código", v: ratio, n: `Tiempo activo: ${fmtDuration(src.active_seconds)}` }
           ]
         };
       });
@@ -2570,7 +2655,7 @@
     renderTopArtists("month");
     renderRecentListens(INITIAL_MUSIC_SNAPSHOT.listens);
     document.getElementById("kpiScrobbles").textContent = INITIAL_MUSIC_SNAPSHOT.scrobbleCount.toLocaleString();
-    document.getElementById("kpiScrobbleSub").textContent = `~${Math.round((INITIAL_MUSIC_SNAPSHOT.scrobbleCount * 3.35) / 60).toLocaleString()}h est. · user: ${LB_USER}`;
+    document.getElementById("kpiScrobbleSub").textContent = `~${Math.round((INITIAL_MUSIC_SNAPSHOT.scrobbleCount * 3.35) / 60).toLocaleString()}h est. · usuario: ${LB_USER}`;
     renderTelemetry("today");
     resizeCanvas();
     fetchNowPlaying().then(fetchListenBrainzData);

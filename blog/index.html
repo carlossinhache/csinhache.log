@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog — csinhache.log</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("csinhache_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F7F6FC;
+      --paper-elev: #EFEDF8;
+      --ink: #751CB4;
+      --vivid: #B339EC;
+      --deep: #1E162F;
+      --indigo: #453B73;
+      --amethyst: #635080;
+      --lavender: #CAC7ED;
+      --pre-bg: #1E162F;
+      --sel-bg: #751CB4;
+      --sel-fg: #F7F6FC;
+      --rule: 1px dotted var(--ink);
+      --font-sans: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      --paper: #161024;
+      --paper-elev: #211936;
+      --ink: #C87BFF;
+      --vivid: #B339EC;
+      --deep: #F1EFFB;
+      --indigo: #CAC7ED;
+      --amethyst: #A79FCC;
+      --pre-bg: #0E0A18;
+      --sel-bg: #B339EC;
+      --sel-fg: #FFFFFF;
+      --rule: 1px dotted rgba(200, 123, 255, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--sel-bg);
+      color: var(--sel-fg);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--deep);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    a {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--vivid);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .wrapper {
+      max-width: 740px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Ultra-clean Minima / geohot-style top header */
+    .site-header {
+      border-bottom: var(--rule);
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+    }
+
+    .header-inner {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .site-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: var(--deep);
+    }
+
+    .site-title:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .site-nav a {
+      color: var(--amethyst);
+    }
+
+    .site-nav a:hover {
+      color: var(--ink);
+    }
+
+    .theme-toggle {
+      appearance: none;
+      border: var(--rule);
+      background: transparent;
+      color: var(--amethyst);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+
+    .theme-toggle:hover {
+      color: var(--ink);
+      border-style: solid;
+    }
+
+    /* Main reading area */
+    .page-content {
+      padding: 36px 0 64px;
+    }
+
+    .home-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .post-list-heading {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--deep);
+    }
+
+    .blog-tagline {
+      margin: 6px 0 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--amethyst);
+      line-height: 1.45;
+    }
+
+    .nerd-sprite {
+      width: 60px;
+      height: 60px;
+      flex: none;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .post-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .post-list > li {
+      padding: 14px 0;
+    }
+
+    .post-list > li + li {
+      border-top: var(--rule);
+    }
+
+    .post-meta {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--amethyst);
+      margin-bottom: 3px;
+    }
+
+    .post-link {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink);
+      display: inline-block;
+    }
+
+    .empty-state {
+      padding: 20px 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--amethyst);
+    }
+
+    .empty-state code {
+      background: var(--paper-elev);
+      border: var(--rule);
+      padding: 1px 5px;
+      color: var(--ink);
+    }
+
+    /* Single-post reading view */
+    .post-reader {
+      display: none;
+    }
+
+    .post-reader.open {
+      display: block;
+    }
+
+    .back-link {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+      border: var(--rule);
+      padding: 5px 11px;
+      margin-bottom: 24px;
+    }
+
+    .back-link:hover {
+      background: var(--ink);
+      color: var(--paper);
+      border-style: solid;
+      text-decoration: none;
+    }
+
+    .post-title {
+      margin: 6px 0 22px;
+      font-size: clamp(28px, 4.2vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      color: var(--deep);
+    }
+
+    .post-content p {
+      margin: 0 0 18px;
+      font-size: 16.5px;
+      line-height: 1.72;
+      color: var(--deep);
+    }
+
+    .post-content h2,
+    .post-content h3,
+    .post-content h4 {
+      margin: 28px 0 10px;
+      color: var(--ink);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .post-content ul,
+    .post-content ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+      font-size: 16.5px;
+      line-height: 1.7;
+    }
+
+    .post-content blockquote {
+      margin: 0 0 18px;
+      padding: 8px 14px;
+      border-left: 3px solid var(--ink);
+      background: rgba(117, 28, 180, 0.05);
+      color: var(--indigo);
+    }
+
+    .post-content blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .post-content pre {
+      margin: 0 0 18px;
+      padding: 13px 15px;
+      background: var(--pre-bg);
+      color: var(--lavender);
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .post-content code {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      background: var(--paper-elev);
+      border: var(--rule);
+      padding: 1px 5px;
+      color: var(--ink);
+    }
+
+    .post-content pre code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+    }
+
+    .post-content a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Minimal footer */
+    .site-footer {
+      border-top: var(--rule);
+      padding: 20px 0 36px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--amethyst);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" role="banner">
+    <div class="wrapper header-inner">
+      <a class="site-title" href="../">csinhache.log</a>
+      <nav class="site-nav" aria-label="Navegación del sitio">
+        <a href="../">Logger</a>
+        <a href="../#portfolio">Portafolio</a>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Cambiar modo oscuro">◐ Oscuro</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-content" aria-label="Contenido">
+    <div class="wrapper">
+      <div id="listView">
+        <div class="home-head">
+          <div>
+            <h1 class="post-list-heading">Publicaciones</h1>
+            <p class="blog-tagline">Notas, registros diarios e ideas que igual termino repitiendo.</p>
+          </div>
+        </div>
+
+        <ul class="post-list" id="postList"></ul>
+      </div>
+
+      <article id="readerView" class="post-reader" aria-live="polite">
+        <a class="back-link" href="./" id="backLink">← Volver a publicaciones</a>
+        <span class="post-meta" id="readerDate"></span>
+        <h1 class="post-title" id="readerTitle"></h1>
+        <div class="post-content" id="readerBody"></div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrapper footer-inner">
+      <span>csinhache.log / blog</span>
+      <span>Sincronizado desde Obsidian Daily Notes</span>
+    </div>
+  </footer>
+
+  <script>
+    const themeToggleBtn = document.getElementById("themeToggle");
+    function applyTheme(mode) {
+      const next = mode === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("csinhache_theme", next); } catch (_) {}
+      if (themeToggleBtn) {
+        themeToggleBtn.textContent = next === "dark" ? "☀ Claro" : "◐ Oscuro";
+      }
+    }
+    if (themeToggleBtn) {
+      applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+      themeToggleBtn.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+    }
+
+    let posts = [];
+    const listView = document.getElementById("listView");
+    const readerView = document.getElementById("readerView");
+    const postList = document.getElementById("postList");
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      })[ch]);
+    }
+
+    function renderList() {
+      if (!posts.length) {
+        postList.innerHTML = `
+          <li class="empty-state">
+            Aún no hay publicaciones públicas.<br />
+            Agrega <code>publish: true</code> en el frontmatter o etiqueta cualquier Daily Note de Obsidian con <code>#public</code> y aparecerá aquí automáticamente.
+          </li>
+        `;
+        return;
+      }
+
+      postList.innerHTML = posts.map(post => `
+        <li>
+          <span class="post-meta">${escapeHtml(post.date)}</span>
+          <a class="post-link" href="#${encodeURIComponent(post.slug)}">${escapeHtml(post.title)}</a>
+        </li>
+      `).join("");
+    }
+
+    function syncRouteFromHash() {
+      const slug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (!slug) {
+        readerView.classList.remove("open");
+        listView.style.display = "block";
+        document.title = "Blog — csinhache.log";
+        return;
+      }
+
+      const post = posts.find(p => p.slug === slug);
+      if (!post) {
+        readerView.classList.remove("open");
+        listView.style.display = "block";
+        return;
+      }
+
+      document.getElementById("readerDate").textContent = post.date;
+      document.getElementById("readerTitle").textContent = post.title;
+      document.getElementById("readerBody").innerHTML = post.html || "";
+      document.title = `${post.title} — csinhache.log`;
+      listView.style.display = "none";
+      readerView.classList.add("open");
+      window.scrollTo(0, 0);
+    }
+
+    document.getElementById("backLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      history.pushState(null, "", window.location.pathname);
+      syncRouteFromHash();
+    });
+
+    window.addEventListener("hashchange", syncRouteFromHash);
+
+    async function loadPosts() {
+      try {
+        const res = await fetch("../posts.json", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          posts = Array.isArray(data?.posts) ? data.posts : [];
+        }
+      } catch (_) {}
+      renderList();
+      syncRouteFromHash();
+    }
+
+    loadPosts();
+  </script>
+</body>
+</html>

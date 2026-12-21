@@ -74,10 +74,10 @@ def classify_app(app_name: str) -> Tuple[str, str]:
     raw = (app_name or "").strip()
     low = raw.lower()
     if not low or low == "unknown":
-        return "other", "Desktop"
+        return "other", "Escritorio"
 
     if any(k in low for k in GAMING_KEYWORDS):
-        return "gaming", "Gaming"
+        return "gaming", "Jugando"
     if any(k in low for k in CODING_KEYWORDS):
         if "nvim" in low or "neovim" in low:
             return "coding", "Neovim"
@@ -87,18 +87,18 @@ def classify_app(app_name: str) -> Tuple[str, str]:
             return "coding", "T3 Code"
         if any(t in low for t in ("konsole", "kitty", "alacritty", "ghostty", "wezterm")):
             return "coding", "Terminal"
-        return "coding", "Coding"
+        return "coding", "Programando"
     if any(k in low for k in MEDIA_KEYWORDS):
         if "sonora" in low:
             return "media", "Sonora"
         if "resolve" in low or "davinci" in low:
             return "coding", "DaVinci Resolve"
-        return "media", "Media"
+        return "media", "Multimedia"
     if any(k in low for k in BROWSING_KEYWORDS):
-        return "browsing", "Browser"
+        return "browsing", "Navegador"
     if any(k in low for k in CHAT_KEYWORDS):
         return "other", "Chat"
-    return "other", "Desktop"
+    return "other", "Escritorio"
 
 
 def fetch_events(bucket_id: str | None, start: datetime, end: datetime, limit: int = 100000) -> List[dict]:
@@ -235,7 +235,7 @@ def summarize_range(
 def detect_right_now(win_bucket: str | None, afk_bucket: str | None, now_utc: datetime) -> dict:
     status = "offline"
     category = "other"
-    app_label = "Desktop"
+    app_label = "Escritorio"
     updated_at = now_utc.isoformat()
 
     recent_afk = fetch_events(afk_bucket, now_utc - timedelta(minutes=15), now_utc, limit=1)
@@ -255,7 +255,7 @@ def detect_right_now(win_bucket: str | None, afk_bucket: str | None, now_utc: da
             category, app_label = classify_app(app)
     elif status == "afk":
         category = "afk"
-        app_label = "AFK / Idle"
+        app_label = "Inactivo / AFK"
 
     return {
         "status": status,
