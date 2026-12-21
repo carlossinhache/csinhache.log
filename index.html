@@ -1,0 +1,2573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>csinhache.log</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Oswald:wght@300;500&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       PALETTE — 100% EXTRACTED FROM nerd.gif, salut.gif, sitting.gif
+       Keeping calcitemc.com (warm paper, 1px dotted ink hairlines, Bricolage
+       + DM Mono, inverted buttons) × hermesagent.com (full-bleed vivid color
+       stage, poster contrast, crisp dark dashboard frame).
+       ===================================================================== */
+    :root {
+      /* Paper surface harmonizing with #CAC7ED Lavender Mist */
+      --paper: #F7F6FC;
+      --paper-elev: #EFEDF8;
+
+      /* Exact extracted GIF colors */
+      --ink: #751CB4;          /* Royal Electric Violet (7.4:1 contrast on #F7F6FC) */
+      --vivid: #B339EC;        /* Neon Orchid Crown Violet (vivid stage & highlights) */
+      --deep: #1E162F;         /* Obsidian Violet (pixel outlines -> body ink) */
+      --dusk: #322947;         /* Midnight Dusk (dark stage & gaming bars) */
+      --indigo: #453B73;       /* Deep Indigo */
+      --amethyst: #635080;     /* Muted Amethyst (dominant sprite body -> soft text) */
+      --periwinkle: #958DEC;   /* Periwinkle Glow (sprite eyes) */
+      --lavender: #CAC7ED;     /* Lavender Mist (sprite highlight -> vector trace) */
+      --gold: #FFB570;         /* Warm Amber Gold (sprite chain -> surgical micro-accent) */
+
+      --ink-wash: rgba(117, 28, 180, 0.06);
+      --ink-wash-strong: rgba(179, 57, 236, 0.13);
+
+      --rule: 1px dotted var(--ink);
+      --rule-solid: 1px solid var(--ink);
+      --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-condensed: "Oswald", "Bricolage Grotesque", sans-serif;
+      --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --gutter: clamp(16px, 3vw, 44px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--deep);
+      font-family: var(--font-display);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+
+    .site-shell {
+      background: var(--paper);
+      color: var(--deep);
+      max-width: 1360px;
+      margin: 0 auto;
+      border: var(--rule);
+      overflow: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+
+    /* =====================================================================
+       1. TOP STATUS STRIP (#1E162F Obsidian Violet + #FFB570 Gold Pulse)
+       ===================================================================== */
+    .live-strip {
+      background: var(--deep);
+      color: var(--paper);
+      padding: 8px var(--gutter);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+    }
+
+    .live-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mini {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+      margin-right: 4px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--gold);
+      flex: none;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .accent-gold { color: var(--gold); }
+    .accent-lav { color: var(--lavender); }
+    .muted-strip { opacity: 0.72; }
+
+    /* =====================================================================
+       2. THREE-SECTION TOP MENU
+          LEFT: Blog  |  MIDDLE (Default): Logger  |  RIGHT: Portfolio
+       ===================================================================== */
+    .top-menu-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--paper);
+      border-bottom: var(--rule);
+      padding: 0 var(--gutter);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: stretch;
+      min-height: 58px;
+    }
+
+    .menu-slot {
+      display: flex;
+      align-items: center;
+    }
+
+    .menu-slot.slot-left { justify-content: flex-start; }
+    .menu-slot.slot-center { justify-content: center; }
+    .menu-slot.slot-right { justify-content: flex-end; }
+
+    .menu-btn {
+      appearance: none;
+      border: 1px dotted transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 9px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .menu-btn:hover:not([aria-current="page"]) {
+      border-color: var(--ink);
+      background: var(--ink-wash);
+    }
+
+    .menu-btn[aria-current="page"] {
+      background: var(--ink);
+      color: var(--paper);
+      border: 1px solid var(--ink);
+    }
+
+    .menu-btn .menu-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      display: none;
+    }
+
+    .menu-btn[aria-current="page"] .menu-dot {
+      display: inline-block;
+    }
+
+    /* =====================================================================
+       VIEW CONTAINERS (Blog | Logger | Portfolio)
+       ===================================================================== */
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    /* =====================================================================
+       SHARED EDITORIAL SECTION SCAFFOLDING
+       ===================================================================== */
+    .section {
+      padding: clamp(24px, 3.8vw, 44px) var(--gutter);
+      border-bottom: var(--rule);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 24px;
+      margin-bottom: 20px;
+    }
+
+    .section-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(24px, 3.1vw, 36px);
+      line-height: 1.02;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+    }
+
+    .section-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--amethyst);
+      max-width: 44ch;
+      line-height: 1.45;
+    }
+
+    /* Calcite-signature buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s, border-style 0.14s, transform 0.1s;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn-solid {
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-solid:hover {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .btn-dotted {
+      border: 1px dotted var(--ink);
+      background: transparent;
+      color: var(--ink);
+    }
+
+    .btn-dotted:hover {
+      border-style: solid;
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* =====================================================================
+       VIEW 1 (MIDDLE / DEFAULT): LOGGER
+       ===================================================================== */
+    .hero-top {
+      padding: clamp(22px, 3.6vw, 46px) var(--gutter) clamp(20px, 3vw, 34px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) auto;
+      gap: clamp(18px, 3vw, 36px);
+      align-items: end;
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(40px, 6vw, 82px);
+      line-height: 0.88;
+      letter-spacing: -0.05em;
+      color: var(--ink);
+    }
+
+    .hero-title .accent-vivid {
+      color: var(--vivid);
+    }
+
+    .hero-lead {
+      margin: 0;
+      font-size: clamp(15px, 1.45vw, 20px);
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      color: var(--deep);
+      max-width: 40ch;
+    }
+
+    .hero-actions {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-note {
+      margin: 11px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amethyst);
+    }
+
+    .sprite-box {
+      border: var(--rule);
+      background: var(--paper-elev);
+      padding: 8px 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sprite-box img {
+      width: 112px;
+      height: 112px;
+      object-fit: contain;
+    }
+
+    .sprite-caption {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--amethyst);
+      letter-spacing: 0.04em;
+    }
+
+    /* Hermes-style saturated color stage (#751CB4 / #B339EC border accent -> #322947 canvas) */
+    .stage-band {
+      background: var(--ink);
+      color: var(--paper);
+      padding: clamp(18px, 2.6vw, 30px) var(--gutter);
+      border-top: 3px solid var(--vivid);
+      border-bottom: var(--rule);
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 12px;
+    }
+
+    .stage-title {
+      font-family: var(--font-condensed);
+      font-weight: 500;
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--paper);
+    }
+
+    .stage-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--lavender);
+    }
+
+    .tracker-frame {
+      background: var(--dusk);
+      border: 1px solid rgba(202, 199, 237, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .frame-chrome {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--deep);
+      border-bottom: 1px dotted rgba(202, 199, 237, 0.25);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--lavender);
+    }
+
+    .chrome-dots {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .chrome-dot {
+      width: 8px;
+      height: 8px;
+      border: 1px solid rgba(202, 199, 237, 0.45);
+    }
+
+    .chrome-dot.gold {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .chrome-dot.vivid {
+      background: var(--vivid);
+      border-color: var(--vivid);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      height: 224px;
+      width: 100%;
+      cursor: crosshair;
+      user-select: none;
+    }
+
+    #cursorCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-overlay-hint {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--gold);
+      pointer-events: none;
+      letter-spacing: 0.03em;
+    }
+
+    .canvas-coords {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--lavender);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .canvas-bar {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    .canvas-readout {
+      background: var(--vivid);
+      color: #FFFFFF;
+      padding: 6px 10px;
+      font-weight: 500;
+      border: 1px solid var(--lavender);
+      pointer-events: auto;
+    }
+
+    .canvas-controls {
+      display: inline-flex;
+      border: 1px solid var(--lavender);
+      background: var(--deep);
+      pointer-events: auto;
+    }
+
+    .canvas-ctrl-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--lavender);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .canvas-ctrl-btn + .canvas-ctrl-btn {
+      border-left: 1px dotted var(--lavender);
+    }
+
+    .canvas-ctrl-btn:hover {
+      background: var(--gold);
+      color: var(--deep);
+    }
+
+    /* 4-column Live Pulse KPI strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: var(--rule);
+    }
+
+    .kpi-cell {
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--paper);
+      transition: background 0.14s;
+    }
+
+    .kpi-cell:not(:last-child) {
+      border-right: var(--rule);
+    }
+
+    .kpi-cell:hover {
+      background: var(--ink-wash);
+    }
+
+    .kpi-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(26px, 2.7vw, 35px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      color: var(--deep);
+    }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amethyst);
+      line-height: 1.4;
+    }
+
+    .kpi-fun {
+      font-size: 12px;
+      color: var(--indigo);
+      padding-top: 8px;
+      border-top: var(--rule);
+      line-height: 1.35;
+    }
+
+    /* Quirky Telemetry split */
+    .range-tabs {
+      display: inline-flex;
+      border: 1px solid var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .range-tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 7px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 500;
+    }
+
+    .range-tab + .range-tab {
+      border-left: var(--rule);
+    }
+
+    .range-tab[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .telemetry-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel-box {
+      border: var(--rule);
+      padding: 18px;
+      background: var(--paper);
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .rhythm-chart {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      gap: 4px;
+      height: 146px;
+      align-items: end;
+      padding-bottom: 8px;
+      border-bottom: var(--rule);
+    }
+
+    .rhythm-col {
+      display: flex;
+      flex-direction: column-reverse;
+      height: 100%;
+      gap: 2px;
+      justify-content: flex-start;
+    }
+
+    .rhythm-seg {
+      width: 100%;
+      min-height: 2px;
+    }
+
+    .seg-code { background: var(--ink); }
+    .seg-game { background: var(--dusk); }
+    .seg-music { background: var(--vivid); }
+    .seg-idle { background: var(--lavender); }
+
+    .rhythm-axis {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--amethyst);
+      margin-top: 6px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--deep);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-sq {
+      width: 9px;
+      height: 9px;
+      display: inline-block;
+    }
+
+    .media-strip {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: var(--rule);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .media-card {
+      padding: 10px 12px;
+      background: var(--ink-wash);
+      border: var(--rule);
+    }
+
+    .media-kicker {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--ink);
+      letter-spacing: 0.06em;
+    }
+
+    .media-main {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--deep);
+      margin-top: 4px;
+    }
+
+    .media-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amethyst);
+      margin-top: 3px;
+    }
+
+    /* Quirky Micro-Facts Ledger */
+    .ledger {
+      border: var(--rule);
+      background: var(--paper);
+    }
+
+    .ledger-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) auto;
+      gap: 4px 12px;
+      padding: 11px 14px;
+      align-items: baseline;
+      transition: background 0.12s;
+    }
+
+    .ledger-row + .ledger-row {
+      border-top: var(--rule);
+    }
+
+    .ledger-row:hover {
+      background: var(--ink-wash);
+    }
+
+    .ledger-key {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--deep);
+    }
+
+    .ledger-note {
+      grid-column: 1 / -1;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amethyst);
+    }
+
+    .ledger-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* =====================================================================
+       LIVE MUSIC & PLAY HISTORY SECTION (Sonora + ListenBrainz csinhache)
+       ===================================================================== */
+    .music-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .now-card {
+      border: var(--rule);
+      background: var(--paper);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .now-top {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .now-art {
+      width: 76px;
+      height: 76px;
+      flex: none;
+      object-fit: cover;
+      border: 1px solid var(--ink);
+      background: var(--dusk);
+      display: block;
+    }
+
+    .now-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .now-badge.idle {
+      background: var(--paper-elev);
+      color: var(--amethyst);
+      border: var(--rule);
+    }
+
+    .now-title {
+      margin: 6px 0 2px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--deep);
+      line-height: 1.15;
+    }
+
+    .now-title a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .now-artist {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--amethyst);
+    }
+
+    .top-artists-box {
+      padding-top: 12px;
+      border-top: var(--rule);
+    }
+
+    .top-artists-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .mini-tabs {
+      display: inline-flex;
+      border: 1px solid var(--ink);
+    }
+
+    .mini-tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+
+    .mini-tab + .mini-tab {
+      border-left: var(--rule);
+    }
+
+    .mini-tab[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .artist-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .artist-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 10px;
+      align-items: center;
+      font-size: 12.5px;
+    }
+
+    .artist-name {
+      font-weight: 600;
+      color: var(--deep);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .artist-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    .artist-track {
+      grid-column: 1 / -1;
+      height: 5px;
+      background: var(--paper-elev);
+      overflow: hidden;
+    }
+
+    .artist-fill {
+      height: 100%;
+      background: var(--vivid);
+    }
+
+    .history-list {
+      border: var(--rule);
+      background: var(--paper);
+    }
+
+    .history-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 3px 12px;
+      padding: 10px 14px;
+      align-items: baseline;
+      transition: background 0.12s;
+    }
+
+    .history-row + .history-row {
+      border-top: var(--rule);
+    }
+
+    .history-row:hover {
+      background: var(--ink-wash);
+    }
+
+    .history-track {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--deep);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-track a:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    .history-meta {
+      grid-column: 1 / -1;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amethyst);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-time {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* GIF Palette Specimen Strip */
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .specimen-card {
+      border: var(--rule);
+      padding: 6px;
+      background: var(--paper);
+    }
+
+    .specimen-chip {
+      height: 38px;
+      width: 100%;
+      border: 1px solid rgba(30, 22, 47, 0.14);
+      margin-bottom: 6px;
+    }
+
+    .specimen-hex {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--deep);
+    }
+
+    .specimen-name {
+      font-size: 10px;
+      color: var(--amethyst);
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    /* =====================================================================
+       VIEW 2 (LEFT): BLOG — INSPIRED & AS SIMPLE AS geohot.github.io/blog/
+       Stripped-down single column, pure dates + links + clean post reader.
+       ===================================================================== */
+    .blog-wrap {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: clamp(32px, 5vw, 56px) var(--gutter) clamp(44px, 6vw, 72px);
+    }
+
+    .blog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 20px;
+      border-bottom: var(--rule);
+      margin-bottom: 28px;
+    }
+
+    .blog-heading {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+      color: var(--deep);
+    }
+
+    .blog-tagline {
+      margin: 6px 0 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--amethyst);
+      line-height: 1.45;
+    }
+
+    .blog-sprite {
+      width: 68px;
+      height: 68px;
+      flex: none;
+      object-fit: contain;
+    }
+
+    .blog-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .blog-item {
+      padding: 14px 0;
+    }
+
+    .blog-item + .blog-item {
+      border-top: var(--rule);
+    }
+
+    .blog-date {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--amethyst);
+      margin-bottom: 3px;
+    }
+
+    .blog-link {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.25;
+      transition: color 0.12s;
+    }
+
+    .blog-link:hover {
+      color: var(--vivid);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Clean single-column post reader */
+    .blog-reader {
+      display: none;
+    }
+
+    .blog-reader.open {
+      display: block;
+    }
+
+    .blog-back {
+      appearance: none;
+      border: var(--rule);
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      cursor: pointer;
+      margin-bottom: 24px;
+    }
+
+    .blog-back:hover {
+      background: var(--ink);
+      color: var(--paper);
+      border-style: solid;
+    }
+
+    .reader-title {
+      margin: 8px 0 20px;
+      font-size: clamp(26px, 3.6vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      color: var(--deep);
+      line-height: 1.1;
+    }
+
+    .reader-body p {
+      margin: 0 0 16px;
+      font-size: 16px;
+      line-height: 1.68;
+      color: var(--deep);
+    }
+
+    .reader-body code {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      background: var(--paper-elev);
+      padding: 2px 5px;
+      border: var(--rule);
+      color: var(--ink);
+    }
+
+    /* =====================================================================
+       VIEW 3 (RIGHT): PORTFOLIO
+       ===================================================================== */
+    .portfolio-hero {
+      padding: clamp(26px, 4vw, 44px) var(--gutter) clamp(20px, 3vw, 30px);
+      border-bottom: var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .portfolio-sprite-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .portfolio-sprite {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      border: var(--rule);
+      background: var(--paper-elev);
+      padding: 4px;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: var(--rule);
+    }
+
+    .work-card {
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: background 0.15s ease;
+    }
+
+    .work-card:nth-child(odd) {
+      border-right: var(--rule);
+    }
+
+    .work-card:nth-child(n+3) {
+      border-top: var(--rule);
+    }
+
+    .work-card:hover {
+      background: var(--ink-wash);
+    }
+
+    .work-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    .work-badge {
+      padding: 2px 7px;
+      border: var(--rule);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .work-title {
+      margin: 6px 0 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--deep);
+    }
+
+    .work-desc {
+      margin: 6px 0 0;
+      font-size: 14px;
+      line-height: 1.48;
+      color: var(--amethyst);
+    }
+
+    .work-telemetry {
+      padding-top: 12px;
+      border-top: var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+    }
+
+    /* =====================================================================
+       FOOTER
+       ===================================================================== */
+    .site-footer {
+      padding: 16px var(--gutter);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amethyst);
+      background: var(--paper-elev);
+    }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS (razor-sharp at 728px preview & 1280px desktop)
+       ===================================================================== */
+    @media (max-width: 960px) {
+      .hero-top {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .hero-top > div:nth-child(2) {
+        grid-column: 1 / -1;
+        order: 3;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-cell:nth-child(2) {
+        border-right: 0;
+      }
+      .kpi-cell:nth-child(n+3) {
+        border-top: var(--rule);
+      }
+      .telemetry-split,
+      .music-grid {
+        grid-template-columns: 1fr;
+      }
+      .specimen-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .menu-btn {
+        padding: 8px 11px;
+        font-size: 11.5px;
+      }
+      .work-grid {
+        grid-template-columns: 1fr;
+      }
+      .work-card:nth-child(odd) {
+        border-right: 0;
+      }
+      .work-card + .work-card {
+        border-top: var(--rule);
+      }
+      .media-strip {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-cell:not(:last-child) {
+        border-right: 0;
+        border-bottom: var(--rule);
+      }
+      .kpi-cell:nth-child(n+3) {
+        border-top: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-shell">
+    <!-- 1. TOP STATUS STRIP -->
+    <div class="live-strip">
+      <div class="live-strip-left">
+        <span class="brand-mini">csinhache.log</span>
+        <span class="muted-strip">/</span>
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="stripLiveText"><strong class="accent-gold">LIVE</strong> · <span class="accent-lav">Connecting to Sonora + ListenBrainz (csinhache)…</span></span>
+      </div>
+      <div class="muted-strip">
+        UPTIME <span id="uptimeReadout">06:14:22</span>
+      </div>
+    </div>
+
+    <!-- 2. THREE-SECTION TOP MENU: LEFT = Blog | MIDDLE (Default) = Logger | RIGHT = Portfolio -->
+    <nav class="top-menu-bar" aria-label="Main sections">
+      <div class="menu-slot slot-left">
+        <button type="button" class="menu-btn" data-view="blog" aria-current="false">
+          <span class="menu-dot" aria-hidden="true"></span>
+          Blog
+        </button>
+      </div>
+
+      <div class="menu-slot slot-center">
+        <button type="button" class="menu-btn" data-view="logger" aria-current="page">
+          <span class="menu-dot" aria-hidden="true"></span>
+          Logger
+        </button>
+      </div>
+
+      <div class="menu-slot slot-right">
+        <button type="button" class="menu-btn" data-view="portfolio" aria-current="false">
+          <span class="menu-dot" aria-hidden="true"></span>
+          Portfolio
+        </button>
+      </div>
+    </nav>
+
+    <main>
+      <!-- =================================================================
+           DEFAULT MIDDLE SECTION: LOGGER
+           ================================================================= -->
+      <div id="view-logger" class="view-panel active">
+        <section class="hero-top">
+          <div>
+            <div class="hero-kicker">
+              <span>CSINHACHE.LOG · PERSONAL LOGGER</span>
+              <span>·</span>
+              <span>LIVE TELEMETRY</span>
+            </div>
+            <h1 class="hero-title">csinhache<span class="accent-vivid">.</span><br />log</h1>
+          </div>
+
+          <div>
+            <p class="hero-lead">
+              A live log of everything quirky my computer sees me do — cursor kilometers, idle stretches, games played, music looped, and words typed.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-solid" data-jump="portfolio">View Portfolio →</button>
+              <button type="button" class="btn btn-dotted" data-jump="blog">Read Blog</button>
+            </div>
+            <p class="hero-note">
+              Palette sampled directly from nerd.gif, salut.gif &amp; sitting.gif.
+            </p>
+          </div>
+
+          <div class="sprite-box">
+            <img class="pixel-art" src="./assets/sitting.gif" alt="Sitting pixel character" />
+            <span class="sprite-caption">sitting.gif · idle</span>
+          </div>
+        </section>
+
+        <!-- HERMES-STYLE SATURATED VIOLET STAGE + INTERACTIVE CURSOR ODOMETER -->
+        <section class="stage-band" aria-label="Interactive cursor odometer">
+          <div class="stage-header">
+            <span class="stage-title">LIVE CURSOR ODOMETER · MOVE OR CLICK INSIDE</span>
+            <span class="stage-sub">STAGE: #751CB4 INK / #B339EC CROWN / #322947 DUSK / #FFB570 GOLD</span>
+          </div>
+
+          <div class="tracker-frame">
+            <div class="frame-chrome">
+              <div class="chrome-dots">
+                <span class="chrome-dot gold"></span>
+                <span class="chrome-dot vivid"></span>
+                <span class="chrome-dot"></span>
+                <span style="margin-left:6px;">logger://cursor-odometer.live</span>
+              </div>
+              <span>ACTIVITYWATCH + AW-WATCHER-INPUT · COUNTS ONLY</span>
+            </div>
+
+            <div class="canvas-wrap" id="canvasWrap">
+              <canvas id="cursorCanvas"></canvas>
+              <div class="canvas-overlay-hint" id="canvasHint">▸ MOVE OR CLICK INSIDE TO PLOT CURSOR PATH</div>
+              <div class="canvas-coords" id="canvasCoords">X: 000 · Y: 000</div>
+
+              <div class="canvas-bar">
+                <div class="canvas-readout" id="liveOdometer">
+                  0.00 m cursor · 0 clicks · 0s idle
+                </div>
+                <div class="canvas-controls">
+                  <button type="button" class="canvas-ctrl-btn" id="btnClear">↻ Clear path</button>
+                  <button type="button" class="canvas-ctrl-btn" id="btnPause">Pause</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 01 / LIVE PULSE -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <span class="section-num">01 / DAILY VITALS</span>
+              <h2 class="section-title">Live Pulse</h2>
+            </div>
+            <p class="section-desc">
+              Rolled-up counters synced from local input watchers, music scrobbling, and gaming stats.
+            </p>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-cell">
+              <div class="kpi-label"><span>Mouse Distance</span><span id="kpiMouseUnit">KM</span></div>
+              <div class="kpi-value" id="kpiMouseVal">1.42 km</div>
+              <div class="kpi-sub" id="kpiMouseSub">418.6 km YTD · 3,412 clicks today</div>
+              <div class="kpi-fun" id="kpiMouseFun">Roughly 14 football fields dragged across dual monitors today.</div>
+            </article>
+
+            <article class="kpi-cell">
+              <div class="kpi-label"><span>Words Typed</span><span>EST</span></div>
+              <div class="kpi-value" id="kpiWordsVal">4,820</div>
+              <div class="kpi-sub" id="kpiWordsSub">1.94M YTD · 24,100 keystrokes today</div>
+              <div class="kpi-fun" id="kpiWordsFun">74% code, 26% prose. About 24 full novels since January.</div>
+            </article>
+
+            <article class="kpi-cell">
+              <div class="kpi-label"><span>Active vs. Idle</span><span id="kpiAfkTag">AFK</span></div>
+              <div class="kpi-value" id="kpiActiveVal">6h 14m</div>
+              <div class="kpi-sub" id="kpiActiveSub">2h 41m idle (30.1% AFK ratio)</div>
+              <div class="kpi-fun" id="kpiActiveFun">Longest unbroken stare-at-the-ceiling streak: 38 minutes.</div>
+            </article>
+
+            <article class="kpi-cell">
+              <div class="kpi-label"><span>ListenBrainz</span><span>LIVE</span></div>
+              <div class="kpi-value" id="kpiScrobbles">114,336</div>
+              <div class="kpi-sub" id="kpiScrobbleSub">lifetime scrobbles · user: csinhache</div>
+              <div class="kpi-fun" id="kpiNowFun">Live via Sonora + ListenBrainz API.</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 02 / QUIRKY TELEMETRY -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <span class="section-num">02 / RANDOM FACTS &amp; STATS</span>
+              <h2 class="section-title">Quirky Telemetry</h2>
+            </div>
+
+            <div class="range-tabs" role="group" aria-label="Telemetry timeframe">
+              <button type="button" class="range-tab" data-range="today" aria-pressed="true">Today</button>
+              <button type="button" class="range-tab" data-range="week" aria-pressed="false">7 Days</button>
+              <button type="button" class="range-tab" data-range="all" aria-pressed="false">All Time</button>
+            </div>
+          </div>
+
+          <div class="telemetry-split">
+            <div class="panel-box">
+              <div class="panel-title">
+                <span id="chartHeading">24-HOUR RHYTHM · TODAY</span>
+                <span class="mono" id="chartTotal">TOTAL 11h 13m</span>
+              </div>
+
+              <div class="rhythm-chart" id="rhythmChart"></div>
+              <div class="rhythm-axis">
+                <span>00:00</span>
+                <span>06:00</span>
+                <span>12:00</span>
+                <span>18:00</span>
+                <span>23:00</span>
+              </div>
+
+              <div class="legend-row">
+                <span class="legend-item"><span class="legend-sq" style="background:var(--ink)"></span>Coding / Work</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--dusk)"></span>Gaming</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--vivid)"></span>Music Only</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--lavender)"></span>Idle / AFK</span>
+              </div>
+
+              <div class="media-strip">
+                <div class="media-card">
+                  <div class="media-kicker">♫ NOW LOOPING (LISTENBRAINZ)</div>
+                  <div class="media-main" id="mediaMusicTitle">Aphex Twin — Alberto Balsalm</div>
+                  <div class="media-meta" id="mediaMusicMeta">Loop #4 · Ambient / IDM · 41 tracks today</div>
+                </div>
+                <div class="media-card">
+                  <div class="media-kicker">◈ RECENT GAME (STEAM + AW)</div>
+                  <div class="media-main" id="mediaGameTitle">Balatro</div>
+                  <div class="media-meta" id="mediaGameMeta">2h 18m today · 5,910 left clicks</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ledger" id="quirkLedger"></div>
+          </div>
+        </section>
+
+        <!-- 02B / LIVE MUSIC & LISTENBRAINZ HISTORY (csinhache) -->
+        <section class="section" id="music-section">
+          <div class="section-head">
+            <div>
+              <span class="section-num">03 / LIVE AUDIO &amp; PLAY HISTORY</span>
+              <h2 class="section-title">Listening Log</h2>
+            </div>
+            <p class="section-desc">
+              Live now-playing from <strong>Sonora</strong> paired with real play history &amp; artist stats from <strong>ListenBrainz (csinhache)</strong>.
+            </p>
+          </div>
+
+          <div class="music-grid">
+            <div class="now-card">
+              <div class="now-top">
+                <img class="now-art" id="nowArt" src="https://i.ytimg.com/vi/ByWlTARiikg/mqdefault.jpg" alt="Current track artwork" />
+                <div style="min-width:0;">
+                  <span class="now-badge" id="nowBadge">● LOADING SONORA…</span>
+                  <h3 class="now-title" id="nowTitle">Loading track…</h3>
+                  <div class="now-artist" id="nowArtist">csinhache · ListenBrainz</div>
+                </div>
+              </div>
+
+              <div class="top-artists-box">
+                <div class="top-artists-head">
+                  <span>TOP ARTISTS (LISTENBRAINZ)</span>
+                  <div class="mini-tabs" role="group" aria-label="Top artists range">
+                    <button type="button" class="mini-tab" data-lb-range="month" aria-pressed="true">Month</button>
+                    <button type="button" class="mini-tab" data-lb-range="week" aria-pressed="false">Week</button>
+                  </div>
+                </div>
+                <div class="artist-bar-list" id="topArtistsList">
+                  <div class="mono" style="font-size:11px;color:var(--amethyst);">Fetching top artists…</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="history-list" id="recentListensList" aria-label="Recent ListenBrainz play history">
+              <div class="history-row">
+                <span class="history-track">Fetching recent listens for csinhache…</span>
+                <span class="history-time">LIVE</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 / EXTRACTED GIF PALETTE SPECIMEN -->
+        <section class="section">
+          <div class="section-head">
+            <div>
+              <span class="section-num">04 / EXTRACTED SPRITE PALETTE</span>
+              <h2 class="section-title">GIF Color Specimen</h2>
+            </div>
+            <p class="section-desc">
+              Exact dominant hex tokens sampled from <strong>nerd.gif</strong>, <strong>salut.gif</strong>, and <strong>sitting.gif</strong>, paired with #F7F6FC paper for crisp Calcite × Hermes contrast.
+            </p>
+          </div>
+
+          <div class="specimen-grid" id="specimenGrid"></div>
+        </section>
+      </div>
+
+      <!-- =================================================================
+           LEFT SECTION: BLOG (Inspired & as simple as geohot.github.io/blog/)
+           ================================================================= -->
+      <div id="view-blog" class="view-panel">
+        <div class="blog-wrap">
+          <div id="blogListView">
+            <div class="blog-header">
+              <div>
+                <h1 class="blog-heading">Posts</h1>
+                <p class="blog-tagline">A simple home for half-baked ideas, dev logs, and things I find myself repeating anyway.</p>
+              </div>
+              <img class="pixel-art blog-sprite" src="./assets/nerd.gif" alt="Nerd pixel character" />
+            </div>
+
+            <ul class="blog-list" id="blogList"></ul>
+          </div>
+
+          <article id="blogReaderView" class="blog-reader" aria-live="polite">
+            <button type="button" class="blog-back" id="blogBackBtn">← Back to Posts</button>
+            <span class="blog-date" id="readerDate"></span>
+            <h1 class="reader-title" id="readerTitle"></h1>
+            <div class="reader-body" id="readerBody"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- =================================================================
+           RIGHT SECTION: PORTFOLIO
+           ================================================================= -->
+      <div id="view-portfolio" class="view-panel">
+        <div class="portfolio-hero">
+          <div class="portfolio-sprite-wrap">
+            <img class="pixel-art portfolio-sprite" src="./assets/salut.gif" alt="Saluting pixel character" />
+            <div>
+              <span class="section-num">PORTFOLIO / SELECTED WORK</span>
+              <h1 class="section-title">Things I Built</h1>
+            </div>
+          </div>
+          <p class="section-desc">
+            Tools, bots, dashboards, and experiments — each stamped with the keystrokes and mouse mileage it took to ship.
+          </p>
+        </div>
+
+        <section class="section">
+          <div class="work-grid">
+            <article class="work-card">
+              <div>
+                <div class="work-top">
+                  <span>01 / TELEMETRY &amp; WEB</span>
+                  <span class="work-badge">ACTIVE</span>
+                </div>
+                <h3 class="work-title">csinhache.log Telemetry Pipeline</h3>
+                <p class="work-desc">
+                  Local-first telemetry daemon bridging ActivityWatch, Lanyard, ListenBrainz, and Steam into one privacy-sanitized JSON feed powering this personal site.
+                </p>
+              </div>
+              <div class="work-telemetry">
+                <span>42h · 84,200 keystrokes · 1.8 km mouse</span>
+                <span>INSPECT →</span>
+              </div>
+            </article>
+
+            <article class="work-card">
+              <div>
+                <div class="work-top">
+                  <span>02 / REALTIME CHAT &amp; OVERLAYS</span>
+                  <span class="work-badge">SHIPPED</span>
+                </div>
+                <h3 class="work-title">Stream &amp; Chat Tooling</h3>
+                <p class="work-desc">
+                  Interactive Twitch chat bridges, fishing mini-game bots, and live stat panels engineered for low-latency event streams and playful community loops.
+                </p>
+              </div>
+              <div class="work-telemetry">
+                <span>68h · 129k keystrokes · 3.1 km mouse</span>
+                <span>VIEW REPO →</span>
+              </div>
+            </article>
+
+            <article class="work-card">
+              <div>
+                <div class="work-top">
+                  <span>03 / UTILITIES</span>
+                  <span class="work-badge">OPEN SOURCE</span>
+                </div>
+                <h3 class="work-title">Link Purifier</h3>
+                <p class="work-desc">
+                  Zero-bloat URL cleaner that strips tracking parameters, redirect wrappers, and noisy query strings automatically before you paste or share.
+                </p>
+              </div>
+              <div class="work-telemetry">
+                <span>14h · 22,400 keystrokes · 0.6 km mouse</span>
+                <span>OPEN TOOL →</span>
+              </div>
+            </article>
+
+            <article class="work-card">
+              <div>
+                <div class="work-top">
+                  <span>04 / DESIGN SYSTEM</span>
+                  <span class="work-badge">EXPERIMENT</span>
+                </div>
+                <h3 class="work-title">Sprite-to-Ink Palette Engine</h3>
+                <p class="work-desc">
+                  Extracts dominant pixel-art palettes from animated GIFs and maps them into WCAG-verified paper/ink duotone systems with dotted architectural grids.
+                </p>
+              </div>
+              <div class="work-telemetry">
+                <span>19h · 36,800 keystrokes · 62 tracks looped</span>
+                <span>EXPLORE →</span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <span>csinhache.log · Blog / Logger / Portfolio</span>
+      <span>Palette extracted from nerd.gif, salut.gif &amp; sitting.gif</span>
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. THREE-SECTION TOP NAVIGATION (Blog | Logger [default] | Portfolio)
+       ===================================================================== */
+    const VIEWS = ["blog", "logger", "portfolio"];
+    let activeView = "logger";
+
+    function switchView(viewName) {
+      if (!VIEWS.includes(viewName)) viewName = "logger";
+      activeView = viewName;
+
+      VIEWS.forEach(v => {
+        const panel = document.getElementById(`view-${v}`);
+        panel.classList.toggle("active", v === viewName);
+      });
+
+      document.querySelectorAll(".menu-btn").forEach(btn => {
+        btn.setAttribute("aria-current", btn.dataset.view === viewName ? "page" : "false");
+      });
+
+      if (viewName === "logger") {
+        // Ensure canvas dimensions recalculate when returning to Logger
+        requestAnimationFrame(resizeCanvas);
+      }
+      if (viewName === "blog") {
+        closeBlogPost();
+      }
+    }
+
+    document.querySelectorAll(".menu-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    document.querySelectorAll("[data-jump]").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.jump));
+    });
+
+    /* =====================================================================
+       2. EXTRACTED GIF PALETTE SPECIMEN (9 exact colors from the 3 GIFs)
+       ===================================================================== */
+    const GIF_SWATCHES = [
+      { hex: "#751CB4", name: "Royal Ink (7.4:1)" },
+      { hex: "#B339EC", name: "Crown Orchid" },
+      { hex: "#635080", name: "Amethyst (39%)" },
+      { hex: "#453B73", name: "Deep Indigo" },
+      { hex: "#322947", name: "Dusk Stage" },
+      { hex: "#1E162F", name: "Obsidian Ink" },
+      { hex: "#958DEC", name: "Periwinkle" },
+      { hex: "#CAC7ED", name: "Lavender Mist" },
+      { hex: "#FFB570", name: "Gold Spark" }
+    ];
+
+    document.getElementById("specimenGrid").innerHTML = GIF_SWATCHES.map(s => `
+      <div class="specimen-card">
+        <div class="specimen-chip" style="background:${s.hex};"></div>
+        <div class="specimen-hex">${s.hex}</div>
+        <div class="specimen-name">${s.name}</div>
+      </div>
+    `).join("");
+
+    /* =====================================================================
+       3. BLOG POSTS (Ultra-simple geohot.github.io/blog/ style)
+       ===================================================================== */
+    const BLOG_POSTS = [
+      {
+        date: "Dec 20, 2026",
+        title: "Why I measure my mouse in kilometers",
+        body: [
+          "Most personal sites read like a LinkedIn PDF with nicer fonts. I wanted mine to feel more like a tiny diagnostic panel wired to my desk.",
+          "If you run <code>aw-watcher-input</code> locally, you quickly learn two humbling facts: your cursor travels over a kilometer on an ordinary workday, and roughly one in nine keystrokes is Backspace.",
+          "None of that data needs to be creepy or invasive. Aggregate the totals locally, strip every window title, and publish a 2 KB JSON blob. Suddenly your homepage has a heartbeat."
+        ]
+      },
+      {
+        date: "Dec 14, 2026",
+        title: "Stealing palettes from your own pixel art",
+        body: [
+          "Picking website colors from a blank color wheel usually ends in the same generic slate-and-blue SaaS template.",
+          "Instead, I pulled the exact hex histogram out of three 512px pixel sprites sitting in my Projects folder. A muted amethyst body, a loud electric-violet crown, obsidian outlines, and a single 0.5% amber gold necklace.",
+          "Put that ink on warm archival paper with 1px dotted borders and the whole site immediately feels like it belongs to an actual person."
+        ]
+      },
+      {
+        date: "Dec 02, 2026",
+        title: "Simple blogs outlive fancy frameworks",
+        body: [
+          "Look at geohot's blog: a date, a title, and plain paragraphs. No hero banners, no newsletter popups, no reading-time badges pretending to care about your schedule.",
+          "The less ceremony it takes to publish a thought, the more honest thoughts actually get written."
+        ]
+      },
+      {
+        date: "Nov 19, 2026",
+        title: "Idle time is underrated",
+        body: [
+          "Every productivity tracker treats AFK minutes like a moral failure. My longest idle streaks almost always happen right before I solve an annoying bug.",
+          "Logging idle time right next to coding hours is my tiny protest against hustle dashboards."
+        ]
+      },
+      {
+        date: "Nov 04, 2026",
+        title: "Notes on building small Twitch & web tools",
+        body: [
+          "Small single-purpose tools are the best playground for learning real systems: WebSockets, rate limits, state persistence, and UI that holds up when chat tries to break it.",
+          "Ship the tiny weird thing first. Polish the palette second."
+        ]
+      }
+    ];
+
+    const blogListEl = document.getElementById("blogList");
+    const blogListView = document.getElementById("blogListView");
+    const blogReaderView = document.getElementById("blogReaderView");
+
+    blogListEl.innerHTML = BLOG_POSTS.map((post, idx) => `
+      <li class="blog-item">
+        <span class="blog-date">${post.date}</span>
+        <button type="button" class="blog-link" data-post="${idx}">${post.title}</button>
+      </li>
+    `).join("");
+
+    function openBlogPost(idx) {
+      const post = BLOG_POSTS[idx];
+      if (!post) return;
+      document.getElementById("readerDate").textContent = post.date;
+      document.getElementById("readerTitle").textContent = post.title;
+      document.getElementById("readerBody").innerHTML = post.body.map(p => `<p>${p}</p>`).join("");
+      blogListView.style.display = "none";
+      blogReaderView.classList.add("open");
+    }
+
+    function closeBlogPost() {
+      blogReaderView.classList.remove("open");
+      blogListView.style.display = "block";
+    }
+
+    blogListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-post]");
+      if (btn) openBlogPost(Number(btn.dataset.post));
+    });
+
+    document.getElementById("blogBackBtn").addEventListener("click", closeBlogPost);
+
+    /* =====================================================================
+       4. QUIRKY TELEMETRY DATA & TIMEFRAME TABS
+       ===================================================================== */
+    const TELEMETRY_DATA = {
+      today: {
+        heading: "24-HOUR RHYTHM · TODAY",
+        total: "TOTAL 11h 13m",
+        musicTitle: "Aphex Twin — Alberto Balsalm",
+        musicMeta: "Loop #4 · Ambient / IDM · 41 tracks today",
+        gameTitle: "Balatro",
+        gameMeta: "2h 18m today · 5,910 left clicks",
+        hours: [
+          [10,25,15,5],[0,15,10,5],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],
+          [0,0,0,0],[0,0,10,5],[25,0,20,10],[55,0,15,10],[70,0,10,8],[65,0,10,12],
+          [20,0,15,40],[45,0,20,15],[75,0,10,8],[80,0,10,5],[50,0,15,20],[35,10,15,15],
+          [15,0,20,35],[25,20,15,10],[40,30,15,8],[20,55,10,5],[15,45,15,10],[30,15,20,10]
+        ],
+        quirks: [
+          { k: "Backspace-to-character ratio", v: "11.4%", n: "mildly indecisive (2,747 backspaces today)" },
+          { k: "Most-pressed key (excl. Space)", v: "E · 2,190", n: "runner-up: Backspace, then T and Enter" },
+          { k: "Scroll wheel distance", v: "18.3 m", n: "roughly 6 floors of an elevator shaft" },
+          { k: "Clicks (Left / Right / Mid)", v: "3,412 / 289 / 94", n: "middle-click exclusively for closing tabs" },
+          { k: "Longest idle streak", v: "38 min", n: "12:14–12:52 · either lunch or deep thought" },
+          { k: "Peak typing burst", v: "118 WPM", n: "logged at 23:14 in chat" },
+          { k: "Gaming-to-coding ratio", v: "1 : 2.7", n: "healthy-ish equilibrium" }
+        ]
+      },
+      week: {
+        heading: "WEEKLY RHYTHM · AVG BY HOUR (7D)",
+        total: "TOTAL 74h 40m",
+        musicTitle: "Boards of Canada — Roygbiv",
+        musicMeta: "294 tracks scrobbled · 31h 10m audio",
+        gameTitle: "Balatro + Hades II",
+        gameMeta: "14.2h total · 38,410 left clicks",
+        hours: [
+          [18,30,15,8],[10,20,12,5],[0,5,5,2],[0,0,0,0],[0,0,0,0],[0,0,0,0],
+          [0,0,0,0],[5,0,15,8],[30,0,20,12],[62,0,15,10],[74,0,12,8],[68,0,10,14],
+          [28,0,15,35],[52,0,18,14],[78,0,12,6],[76,0,14,8],[60,0,15,16],[42,12,18,14],
+          [22,10,22,28],[30,24,18,12],[45,28,16,8],[28,48,14,8],[22,42,16,10],[35,20,18,10]
+        ],
+        quirks: [
+          { k: "Mouse mileage (7 days)", v: "9.84 km", n: "a crisp 10K run exclusively with the right wrist" },
+          { k: "Words typed (7 days)", v: "34,120", n: "≈ half a novella · 170,600 keystrokes" },
+          { k: "Total idle / AFK time", v: "17h 52m", n: "screensaver earned its keep" },
+          { k: "Scroll wheel distance", v: "132.4 m", n: "taller than the Great Pyramid of Giza" },
+          { k: "Music genre breakdown", v: "41% Ambient", n: "IDM 29% · Shoegaze 18% · Game OST 12%" },
+          { k: "Most-used shortcut", v: "Ctrl+C / V", n: "copied 842 times · pasted 911 times" },
+          { k: "Commit peak hour", v: "22:00–23:59", n: "38% of git commits happen after 10 PM" }
+        ]
+      },
+      all: {
+        heading: "LIFETIME RHYTHM · CHRONOTYPE (2026)",
+        total: "TOTAL 2,840h",
+        musicTitle: "Top Artist: Aphex Twin (1,420 plays)",
+        musicMeta: "14,890 tracks scrobbled · 892h listening",
+        gameTitle: "Top Game: Factorio (218h)",
+        gameMeta: "Followed by Balatro (94h) & Celeste (61h)",
+        hours: [
+          [24,32,14,8],[14,22,10,6],[4,10,6,2],[0,0,0,0],[0,0,0,0],[0,0,0,0],
+          [0,0,0,0],[8,0,12,6],[34,0,18,10],[60,0,15,10],[72,0,12,8],[66,0,12,14],
+          [32,0,14,32],[56,0,16,12],[74,0,12,8],[78,0,12,8],[64,0,14,14],[46,14,16,12],
+          [28,16,18,22],[34,26,16,10],[48,30,14,8],[36,44,14,8],[30,40,16,8],[38,24,18,8]
+        ],
+        quirks: [
+          { k: "Lifetime cursor mileage", v: "418.6 km", n: "roughly Tokyo to Osaka on a mouse pad" },
+          { k: "Total words typed (YTD)", v: "1,942,800", n: "≈ 24 full-length novels · 9.7M keystrokes" },
+          { k: "Total mouse clicks", v: "1,482,910", n: "1.31M left · 118k right · 54k middle" },
+          { k: "Total idle / AFK logged", v: "612 hours", n: "25.5 full days staring out the window" },
+          { k: "Scroll distance (YTD)", v: "5.42 km", n: "nearly Mt. Kilimanjaro vertically scrolled" },
+          { k: "Most-pressed key (YTD)", v: "E · 842,110", n: "Spacebar excluded (1.42M presses)" },
+          { k: "Keyboard switches worn", v: "9.71M", n: "still well under the 50M Cherry MX rating" }
+        ]
+      }
+    };
+
+    function renderTelemetry(rangeKey) {
+      const d = TELEMETRY_DATA[rangeKey];
+      document.getElementById("chartHeading").textContent = d.heading;
+      document.getElementById("chartTotal").textContent = d.total;
+      if (liveMusicState.nowTrack) {
+        renderNowPlaying(liveMusicState.nowTrack);
+      } else {
+        document.getElementById("mediaMusicTitle").textContent = d.musicTitle;
+        document.getElementById("mediaMusicMeta").textContent = d.musicMeta;
+      }
+      document.getElementById("mediaGameTitle").textContent = d.gameTitle;
+      document.getElementById("mediaGameMeta").textContent = d.gameMeta;
+
+      document.getElementById("rhythmChart").innerHTML = d.hours.map(([code, game, music, idle], hr) => {
+        const label = `${String(hr).padStart(2, "0")}:00`;
+        return `
+          <div class="rhythm-col" title="${label} — Code ${code}%, Game ${game}%, Music ${music}%, Idle ${idle}%">
+            ${code ? `<div class="rhythm-seg seg-code" style="height:${code}%"></div>` : ""}
+            ${game ? `<div class="rhythm-seg seg-game" style="height:${game}%"></div>` : ""}
+            ${music ? `<div class="rhythm-seg seg-music" style="height:${music}%"></div>` : ""}
+            ${idle ? `<div class="rhythm-seg seg-idle" style="height:${idle}%"></div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("quirkLedger").innerHTML = d.quirks.map(q => `
+        <div class="ledger-row">
+          <span class="ledger-key">${q.k}</span>
+          <span class="ledger-val">${q.v}</span>
+          <span class="ledger-note">${q.n}</span>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".range-tab").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.range === rangeKey));
+      });
+    }
+
+    /* =====================================================================
+       5. INTERACTIVE CURSOR ODOMETER CANVAS (GIF Palette: #322947 / #CAC7ED / #FFB570)
+       ===================================================================== */
+    const canvas = document.getElementById("cursorCanvas");
+    const wrap = document.getElementById("canvasWrap");
+    const ctx = canvas.getContext("2d");
+    const readoutEl = document.getElementById("liveOdometer");
+    const coordsEl = document.getElementById("canvasCoords");
+    const hintEl = document.getElementById("canvasHint");
+
+    let points = [];
+    let clicks = [];
+    let totalPixels = 0;
+    let totalClicks = 0;
+    let paused = false;
+    let lastMoveTime = Date.now();
+    let userInteracted = false;
+
+    function seedSampleTrail(w, h) {
+      points = [];
+      clicks = [];
+      const steps = 46;
+      let prev = null;
+      let dist = 0;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = w * 0.1 + t * w * 0.8 + Math.sin(t * Math.PI * 3.5) * 28;
+        const y = h * 0.52 + Math.cos(t * Math.PI * 2.8) * (h * 0.28) + Math.sin(t * Math.PI * 6) * 10;
+        const pt = { x, y };
+        if (prev) dist += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+        points.push(pt);
+        if (i === 11 || i === 26 || i === 39) clicks.push(pt);
+        prev = pt;
+      }
+      totalPixels = dist;
+      totalClicks = clicks.length;
+      updateReadout();
+    }
+
+    function resizeCanvas() {
+      const rect = wrap.getBoundingClientRect();
+      if (rect.width < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!userInteracted) {
+        seedSampleTrail(rect.width, rect.height);
+      }
+      drawCanvas();
+    }
+
+    function drawCanvas() {
+      const rect = wrap.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      if (w < 10) return;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Architectural grid in Periwinkle/Lavender mist
+      ctx.strokeStyle = "rgba(149, 141, 236, 0.16)";
+      ctx.lineWidth = 1;
+      const step = 28;
+      ctx.beginPath();
+      for (let x = step; x < w; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (let y = step; y < h; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+
+      // Cursor trail in #CAC7ED Lavender Mist with #B339EC subtle glow
+      if (points.length > 1) {
+        ctx.strokeStyle = "#CAC7ED";
+        ctx.lineWidth = 1.85;
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) {
+          ctx.lineTo(points[i].x, points[i].y);
+        }
+        ctx.stroke();
+
+        const last = points[points.length - 1];
+        ctx.fillStyle = "#FFB570";
+        ctx.fillRect(last.x - 4, last.y - 4, 8, 8);
+      }
+
+      // Click markers in #B339EC Crown Orchid + #FFB570 Gold center
+      for (const c of clicks) {
+        ctx.strokeStyle = "#B339EC";
+        ctx.lineWidth = 1.6;
+        ctx.strokeRect(c.x - 6, c.y - 6, 12, 12);
+        ctx.fillStyle = "#FFB570";
+        ctx.fillRect(c.x - 2, c.y - 2, 4, 4);
+      }
+    }
+
+    function updateReadout() {
+      const meters = (totalPixels / 3780).toFixed(2);
+      const idleSec = Math.floor((Date.now() - lastMoveTime) / 1000);
+      readoutEl.textContent = `${meters} m cursor · ${totalClicks} clicks · ${idleSec}s idle`;
+    }
+
+    wrap.addEventListener("pointermove", (e) => {
+      if (paused) return;
+      const rect = wrap.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (!userInteracted) {
+        userInteracted = true;
+        points = [];
+        clicks = [];
+        totalPixels = 0;
+        totalClicks = 0;
+        hintEl.textContent = "▸ RECORDING LIVE SESSION CURSOR PATH";
+      }
+
+      if (points.length > 0) {
+        const prev = points[points.length - 1];
+        const dist = Math.hypot(x - prev.x, y - prev.y);
+        if (dist < 2) return;
+        totalPixels += dist;
+      }
+      points.push({ x, y });
+      if (points.length > 420) points.shift();
+
+      lastMoveTime = Date.now();
+      coordsEl.textContent = `X: ${String(Math.round(x)).padStart(3, "0")} · Y: ${String(Math.round(y)).padStart(3, "0")}`;
+      updateReadout();
+      drawCanvas();
+    });
+
+    wrap.addEventListener("pointerdown", (e) => {
+      if (paused || e.target.closest("button")) return;
+      const rect = wrap.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      clicks.push({ x, y });
+      if (clicks.length > 40) clicks.shift();
+      totalClicks += 1;
+      lastMoveTime = Date.now();
+      updateReadout();
+      drawCanvas();
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      userInteracted = true;
+      points = [];
+      clicks = [];
+      totalPixels = 0;
+      totalClicks = 0;
+      lastMoveTime = Date.now();
+      hintEl.textContent = "▸ PATH CLEARED — MOVE CURSOR TO RECORD";
+      updateReadout();
+      drawCanvas();
+    });
+
+    const btnPause = document.getElementById("btnPause");
+    btnPause.addEventListener("click", () => {
+      paused = !paused;
+      btnPause.textContent = paused ? "Resume" : "Pause";
+    });
+
+    let uptimeSec = 6 * 3600 + 14 * 60 + 22;
+    setInterval(() => {
+      uptimeSec += 1;
+      const hh = String(Math.floor(uptimeSec / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((uptimeSec % 3600) / 60)).padStart(2, "0");
+      const ss = String(uptimeSec % 60).padStart(2, "0");
+      document.getElementById("uptimeReadout").textContent = `${hh}:${mm}:${ss}`;
+      updateReadout();
+    }, 1000);
+
+    /* =====================================================================
+       6. LIVE MUSIC INTEGRATION: SONORA (carlossinhache.lol) + LISTENBRAINZ (csinhache)
+       ===================================================================== */
+    const LB_USER = "csinhache";
+    const SONORA_API = "https://carlossinhache.lol/api/now-playing/csinhache";
+    const LB_API = "https://api.listenbrainz.org/1";
+
+    // Instant initial snapshot from csinhache (auto-refreshes live from APIs on load)
+    const INITIAL_MUSIC_SNAPSHOT = {
+      nowTrack: {
+        title: "Mother Nature's Bitch",
+        artist: "Okay Kaya",
+        album: "Watch This Liquid Pour Itself",
+        url: "https://music.youtube.com/watch?v=qx5BvjMdyOI",
+        artUrl: "https://i.ytimg.com/vi/qx5BvjMdyOI/mqdefault.jpg",
+        isPlaying: true
+      },
+      scrobbleCount: 114336,
+      artistsByRange: {
+        month: [
+          { artist_name: "Blood Orange", listen_count: 122 },
+          { artist_name: "Gorillaz", listen_count: 74 },
+          { artist_name: "BROCKHAMPTON", listen_count: 45 },
+          { artist_name: "millkzy", listen_count: 41 },
+          { artist_name: "Radiohead", listen_count: 29 }
+        ],
+        week: [
+          { artist_name: "Adrianne Lenker", listen_count: 14 },
+          { artist_name: "88rising", listen_count: 8 },
+          { artist_name: "NIKI", listen_count: 6 },
+          { artist_name: "Phum Viphurit", listen_count: 4 },
+          { artist_name: "Jungle", listen_count: 4 }
+        ]
+      },
+      listens: [
+        { listened_at: 1797830210, track_metadata: { track_name: "Mother Nature's Bitch", artist_name: "Okay Kaya", release_name: "Watch This Liquid Pour Itself", additional_info: { origin_url: "https://music.youtube.com/watch?v=qx5BvjMdyOI", media_player: "Sonora" } } },
+        { listened_at: 1797830076, track_metadata: { track_name: "lust", artist_name: "defyer", release_name: "lust", additional_info: { origin_url: "https://music.youtube.com/watch?v=ByWlTARiikg", media_player: "Sonora" } } },
+        { listened_at: 1796683776, track_metadata: { track_name: "Casio", artist_name: "Jungle", release_name: "For Ever", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } },
+        { listened_at: 1796633478, track_metadata: { track_name: "Run to the Sun", artist_name: "N*E*R*D", release_name: "In Search Of...", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } },
+        { listened_at: 1796632789, track_metadata: { track_name: "Vivid Light", artist_name: "Blood Orange", release_name: "Essex Honey", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } },
+        { listened_at: 1796632527, track_metadata: { track_name: "Somewhere in Between", artist_name: "Blood Orange", release_name: "Essex Honey", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } },
+        { listened_at: 1796632323, track_metadata: { track_name: "Make Something Up", artist_name: "James Blake", release_name: "Trying Times", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } }
+      ]
+    };
+
+    let liveMusicState = {
+      nowTrack: INITIAL_MUSIC_SNAPSHOT.nowTrack,
+      scrobbleCount: INITIAL_MUSIC_SNAPSHOT.scrobbleCount,
+      artistsByRange: {
+        month: INITIAL_MUSIC_SNAPSHOT.artistsByRange.month,
+        week: INITIAL_MUSIC_SNAPSHOT.artistsByRange.week
+      },
+      activeArtistRange: "month"
+    };
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      })[ch]);
+    }
+
+    function timeAgo(unixSec) {
+      if (!unixSec) return "";
+      const diff = Math.max(0, Math.floor(Date.now() / 1000) - unixSec);
+      if (diff < 60) return `${diff}s ago`;
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function renderNowPlaying(track) {
+      const badgeEl = document.getElementById("nowBadge");
+      const titleEl = document.getElementById("nowTitle");
+      const artistEl = document.getElementById("nowArtist");
+      const artEl = document.getElementById("nowArt");
+      const stripEl = document.getElementById("stripLiveText");
+      const kpiFunEl = document.getElementById("kpiNowFun");
+      const mediaTitleEl = document.getElementById("mediaMusicTitle");
+      const mediaMetaEl = document.getElementById("mediaMusicMeta");
+
+      if (!track) {
+        badgeEl.className = "now-badge idle";
+        badgeEl.textContent = "○ NOTHING PLAYING";
+        titleEl.textContent = "Silent right now";
+        artistEl.textContent = "ListenBrainz: csinhache";
+        return;
+      }
+
+      const playing = Boolean(track.isPlaying);
+      badgeEl.className = playing ? "now-badge" : "now-badge idle";
+      badgeEl.textContent = playing ? "● NOW PLAYING · SONORA" : "○ LAST PLAYED · SONORA";
+
+      const safeTitle = escapeHtml(track.title);
+      const safeArtist = escapeHtml(track.artist);
+      const safeAlbum = escapeHtml(track.album || "");
+      const safeUrl = track.url && /^https?:\/\//.test(track.url) ? track.url : "";
+
+      titleEl.innerHTML = safeUrl
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
+        : safeTitle;
+      artistEl.textContent = safeAlbum && safeAlbum.toLowerCase() !== (track.title || "").toLowerCase()
+        ? `${track.artist} — ${track.album}`
+        : track.artist;
+
+      if (track.artUrl) {
+        artEl.src = track.artUrl;
+        artEl.style.display = "block";
+      }
+
+      const labelWord = playing ? "LISTENING" : "LAST PLAYED";
+      stripEl.innerHTML = `<strong class="accent-gold">${labelWord}</strong> · <span class="accent-lav">${safeArtist} — ${safeTitle}</span>`;
+      kpiFunEl.textContent = `${playing ? "Spinning now" : "Last spun"}: ${track.artist} — ${track.title}`;
+
+      if (mediaTitleEl) mediaTitleEl.textContent = `${track.artist} — ${track.title}`;
+      if (mediaMetaEl) {
+        mediaMetaEl.textContent = `${playing ? "Live via Sonora" : "Last played via Sonora"} · ${liveMusicState.scrobbleCount.toLocaleString()} ListenBrainz plays`;
+      }
+    }
+
+    function renderTopArtists(rangeKey) {
+      liveMusicState.activeArtistRange = rangeKey;
+      document.querySelectorAll("[data-lb-range]").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.lbRange === rangeKey));
+      });
+
+      const listEl = document.getElementById("topArtistsList");
+      const artists = liveMusicState.artistsByRange[rangeKey];
+      if (!artists || !artists.length) {
+        listEl.innerHTML = `<div class="mono" style="font-size:11px;color:var(--amethyst);">No stats computed for this range yet.</div>`;
+        return;
+      }
+
+      const maxCount = Math.max(...artists.map(a => a.listen_count || 1), 1);
+      listEl.innerHTML = artists.slice(0, 5).map(a => {
+        const pct = Math.max(8, Math.round(((a.listen_count || 0) / maxCount) * 100));
+        return `
+          <div class="artist-row">
+            <span class="artist-name">${escapeHtml(a.artist_name)}</span>
+            <span class="artist-count">${(a.listen_count || 0).toLocaleString()} plays</span>
+            <div class="artist-track"><div class="artist-fill" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderRecentListens(listens) {
+      const container = document.getElementById("recentListensList");
+      if (!listens || !listens.length) {
+        container.innerHTML = `<div class="history-row"><span class="history-track">No recent listens found.</span><span class="history-time">—</span></div>`;
+        return;
+      }
+
+      container.innerHTML = listens.slice(0, 7).map(item => {
+        const meta = item.track_metadata || {};
+        const info = meta.additional_info || {};
+        const title = meta.track_name || "Untitled";
+        const artist = meta.artist_name || "Unknown Artist";
+        const release = meta.release_name || "";
+        const url = info.origin_url || (info.youtube_id ? `https://music.youtube.com/watch?v=${info.youtube_id}` : "");
+        const client = info.media_player || info.submission_client || "ListenBrainz";
+        const safeTitle = escapeHtml(title);
+        const titleHtml = url && /^https?:\/\//.test(url)
+          ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
+          : safeTitle;
+        const subParts = [artist];
+        if (release && release.toLowerCase() !== title.toLowerCase()) subParts.push(release);
+        subParts.push(client.includes("lastfm") ? "Last.fm import" : client);
+
+        return `
+          <div class="history-row">
+            <span class="history-track">${titleHtml}</span>
+            <span class="history-time">${timeAgo(item.listened_at)}</span>
+            <span class="history-meta">${escapeHtml(subParts.join(" · "))}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchNowPlaying() {
+      try {
+        const res = await fetch(SONORA_API, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.track) {
+            liveMusicState.nowTrack = data.track;
+            renderNowPlaying(data.track);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // Fallback to ListenBrainz playing-now if Sonora API is unreachable
+      try {
+        const res = await fetch(`${LB_API}/user/${LB_USER}/playing-now`);
+        if (res.ok) {
+          const data = await res.json();
+          const first = data?.payload?.listens?.[0];
+          if (first && first.track_metadata) {
+            const m = first.track_metadata;
+            const yt = m.additional_info?.youtube_id;
+            liveMusicState.nowTrack = {
+              title: m.track_name,
+              artist: m.artist_name,
+              album: m.release_name || "",
+              url: m.additional_info?.origin_url || "",
+              artUrl: yt ? `https://i.ytimg.com/vi/${yt}/mqdefault.jpg` : "",
+              isPlaying: true
+            };
+            renderNowPlaying(liveMusicState.nowTrack);
+          }
+        }
+      } catch (_) {}
+    }
+
+    async function fetchListenBrainzData() {
+      try {
+        const [countRes, listensRes, monthRes, weekRes] = await Promise.all([
+          fetch(`${LB_API}/user/${LB_USER}/listen-count`),
+          fetch(`${LB_API}/user/${LB_USER}/listens?count=8`),
+          fetch(`${LB_API}/stats/user/${LB_USER}/artists?range=month&count=5`),
+          fetch(`${LB_API}/stats/user/${LB_USER}/artists?range=week&count=5`)
+        ]);
+
+        if (countRes.ok) {
+          const cd = await countRes.json();
+          const count = cd?.payload?.count;
+          if (typeof count === "number") {
+            liveMusicState.scrobbleCount = count;
+            const estHours = Math.round((count * 3.35) / 60);
+            document.getElementById("kpiScrobbles").textContent = count.toLocaleString();
+            document.getElementById("kpiScrobbleSub").textContent = `~${estHours.toLocaleString()}h est. · user: ${LB_USER}`;
+          }
+        }
+
+        if (listensRes.ok) {
+          const ld = await listensRes.json();
+          const listens = ld?.payload?.listens || [];
+          renderRecentListens(listens);
+          if (!liveMusicState.nowTrack && listens[0]?.track_metadata) {
+            const m = listens[0].track_metadata;
+            const yt = m.additional_info?.youtube_id;
+            renderNowPlaying({
+              title: m.track_name,
+              artist: m.artist_name,
+              album: m.release_name || "",
+              url: m.additional_info?.origin_url || "",
+              artUrl: yt ? `https://i.ytimg.com/vi/${yt}/mqdefault.jpg` : "",
+              isPlaying: false
+            });
+          }
+        }
+
+        if (monthRes.status === 200) {
+          const md = await monthRes.json();
+          liveMusicState.artistsByRange.month = md?.payload?.artists || [];
+        }
+        if (weekRes.status === 200) {
+          const wd = await weekRes.json();
+          liveMusicState.artistsByRange.week = wd?.payload?.artists || [];
+        }
+        renderTopArtists(liveMusicState.activeArtistRange);
+      } catch (_) {}
+    }
+
+    document.querySelectorAll("[data-lb-range]").forEach(btn => {
+      btn.addEventListener("click", () => renderTopArtists(btn.dataset.lbRange));
+    });
+
+    /* =====================================================================
+       7. LIVE ACTIVITYWATCH INTEGRATION (./stats.json from aw_export_stats.py)
+       ===================================================================== */
+    let activeRangeKey = "today";
+
+    function fmtDuration(sec) {
+      sec = Math.max(0, Math.round(sec || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+      return `${m}m`;
+    }
+
+    function fmtMeters(m) {
+      if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
+      return `${m.toFixed(1)} m`;
+    }
+
+    function applyActivityWatchStats(aw) {
+      if (!aw || !aw.today) return;
+      const t = aw.today;
+      const a = aw.all || t;
+      const hasInput = (a.keystrokes || 0) > 0 || (a.clicks_total || 0) > 0 || (a.cursor_meters || 0) > 0;
+      const hasTime = (a.active_seconds || 0) > 0 || (a.idle_seconds || 0) > 0;
+
+      // Update Right Now status tag if ActivityWatch has live status
+      if (aw.right_now && aw.right_now.status && aw.right_now.status !== "offline") {
+        const tag = aw.right_now.status === "afk" ? "AFK" : aw.right_now.app_label.toUpperCase();
+        const kpiAfkTag = document.getElementById("kpiAfkTag");
+        if (kpiAfkTag) kpiAfkTag.textContent = tag;
+      }
+
+      if (hasInput) {
+        document.getElementById("kpiMouseVal").textContent = fmtMeters(t.cursor_meters);
+        document.getElementById("kpiMouseUnit").textContent = t.cursor_meters >= 1000 ? "KM" : "M";
+        document.getElementById("kpiMouseSub").textContent = `${fmtMeters(a.cursor_meters)} total · ${t.clicks_total.toLocaleString()} clicks today`;
+        document.getElementById("kpiMouseFun").textContent = `Live from ActivityWatch evdev (${t.clicks_left}L / ${t.clicks_right}R / ${t.clicks_middle}M).`;
+
+        document.getElementById("kpiWordsVal").textContent = t.words_est.toLocaleString();
+        document.getElementById("kpiWordsSub").textContent = `${a.words_est.toLocaleString()} total · ${t.keystrokes.toLocaleString()} keystrokes today`;
+        document.getElementById("kpiWordsFun").textContent = `Backspace ratio: ${t.backspace_ratio_pct}% (${t.backspaces.toLocaleString()} backspaces today).`;
+      }
+
+      if (hasTime) {
+        const totalToday = t.active_seconds + t.idle_seconds;
+        const afkPct = totalToday > 0 ? ((t.idle_seconds / totalToday) * 100).toFixed(1) : "0.0";
+        document.getElementById("kpiActiveVal").textContent = fmtDuration(t.active_seconds);
+        document.getElementById("kpiActiveSub").textContent = `${fmtDuration(t.idle_seconds)} idle (${afkPct}% AFK ratio)`;
+        document.getElementById("kpiActiveFun").textContent = `Longest AFK stretch today: ${fmtDuration(t.longest_idle_seconds)} · Now: ${aw.right_now?.app_label || "Online"}.`;
+      }
+
+      if (!hasInput && !hasTime) return;
+
+      // Hydrate TELEMETRY_DATA ranges with live ActivityWatch numbers
+      ["today", "week", "all"].forEach(rk => {
+        const src = aw[rk];
+        if (!src) return;
+        const cats = src.categories_seconds || {};
+        const totalSec = src.active_seconds + src.idle_seconds;
+        const headingMap = {
+          today: "24-HOUR RHYTHM · TODAY (LIVE AW)",
+          week: "WEEKLY RHYTHM · 7 DAYS (LIVE AW)",
+          all: "LIFETIME RHYTHM · ALL TIME (LIVE AW)"
+        };
+        const codeS = cats.coding || 0;
+        const gameS = cats.gaming || 0;
+        const ratio = gameS > 0 ? `1 : ${(codeS / gameS).toFixed(1)}` : (codeS > 0 ? "100% coding" : "0m logged");
+
+        TELEMETRY_DATA[rk] = {
+          ...TELEMETRY_DATA[rk],
+          heading: headingMap[rk],
+          total: `TOTAL ${fmtDuration(totalSec)}`,
+          gameTitle: gameS > 0 ? `Gaming (${fmtDuration(gameS)})` : "No gaming logged yet",
+          gameMeta: `Coding ${fmtDuration(codeS)} · Browsing ${fmtDuration(cats.browsing || 0)}`,
+          hours: Array.isArray(src.hours_24) && src.hours_24.length === 24 ? src.hours_24 : TELEMETRY_DATA[rk].hours,
+          quirks: [
+            { k: "Cursor distance", v: fmtMeters(src.cursor_meters), n: "Euclidean evdev travel across dual 1080p displays" },
+            { k: "Words typed (est.)", v: src.words_est.toLocaleString(), n: `${src.keystrokes.toLocaleString()} keystrokes (privacy-safe counts only)` },
+            { k: "Backspace-to-character ratio", v: `${src.backspace_ratio_pct}%`, n: `${src.backspaces.toLocaleString()} backspaces logged` },
+            { k: "Clicks (Left / Right / Mid)", v: `${src.clicks_left.toLocaleString()} / ${src.clicks_right.toLocaleString()} / ${src.clicks_middle.toLocaleString()}`, n: `${src.clicks_total.toLocaleString()} total clicks` },
+            { k: "Scroll wheel distance", v: fmtMeters(src.scroll_meters), n: "Vertical + horizontal wheel travel" },
+            { k: "Longest idle streak", v: fmtDuration(src.longest_idle_seconds), n: `${fmtDuration(src.idle_seconds)} total AFK` },
+            { k: "Gaming-to-coding ratio", v: ratio, n: `Active: ${fmtDuration(src.active_seconds)}` }
+          ]
+        };
+      });
+
+      renderTelemetry(activeRangeKey);
+    }
+
+    async function fetchActivityWatchStats() {
+      try {
+        const res = await fetch("./stats.json", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        applyActivityWatchStats(data);
+      } catch (_) {}
+    }
+
+    document.querySelectorAll(".range-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeRangeKey = btn.dataset.range;
+        renderTelemetry(activeRangeKey);
+      });
+    });
+
+    // Initialize Logger (default middle tab) + instant snapshot + live music & AW hydration
+    renderNowPlaying(INITIAL_MUSIC_SNAPSHOT.nowTrack);
+    renderTopArtists("month");
+    renderRecentListens(INITIAL_MUSIC_SNAPSHOT.listens);
+    document.getElementById("kpiScrobbles").textContent = INITIAL_MUSIC_SNAPSHOT.scrobbleCount.toLocaleString();
+    document.getElementById("kpiScrobbleSub").textContent = `~${Math.round((INITIAL_MUSIC_SNAPSHOT.scrobbleCount * 3.35) / 60).toLocaleString()}h est. · user: ${LB_USER}`;
+    renderTelemetry("today");
+    resizeCanvas();
+    fetchNowPlaying().then(fetchListenBrainzData);
+    fetchActivityWatchStats();
+    setInterval(fetchNowPlaying, 20000);
+    setInterval(fetchActivityWatchStats, 30000);
+    window.addEventListener("resize", resizeCanvas);
+  </script>
+</body>
+</html>

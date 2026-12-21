@@ -1,0 +1,7 @@
+# Live generated telemetry (synced directly to VPS, never committed)
+stats.json
+*.tmp
+
+# Python bytecode
+__pycache__/
+*.py[cod]
