@@ -280,6 +280,14 @@ def extract_mouse_trail(inp_events: List[dict], max_points: int = 180) -> List[L
     return points
 
 
+def read_system_uptime_seconds() -> int:
+    try:
+        raw = Path("/proc/uptime").read_text(encoding="utf-8").split()[0]
+        return int(float(raw))
+    except Exception:
+        return 0
+
+
 def main() -> int:
     try:
         buckets = api_get("/buckets/")
@@ -334,6 +342,7 @@ def main() -> int:
             "input": bool(inp_bucket),
         },
         "right_now": detect_right_now(win_bucket, afk_bucket, now_utc),
+        "system_uptime_seconds": read_system_uptime_seconds(),
         "mouse_trail": mouse_trail,
         "today": today_stats,
         "week": week_stats,

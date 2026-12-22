@@ -1,45 +1,43 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>csinhache.log</title>
+  <meta name="description" content="Registro personal de actividad en escritorio, blog y portafolio de csinhache." />
+  <meta property="og:title" content="csinhache.log" />
+  <meta property="og:description" content="Registro en vivo de mouse, teclado, tiempo activo y música." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
   <script>
     (function () {
       try {
         var saved = localStorage.getItem("csinhache_theme");
         var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
         document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Oswald:wght@300;500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
   <style>
-    /* =====================================================================
-       PALETTE — 100% EXTRACTED FROM nerd.gif, salut.gif, sitting.gif
-       Keeping calcitemc.com (warm paper, 1px dotted ink hairlines, Bricolage
-       + DM Mono, inverted buttons) × hermesagent.com (full-bleed vivid color
-       stage, poster contrast, crisp dark dashboard frame).
-       ===================================================================== */
     :root {
-      /* Paper surface harmonizing with #CAC7ED Lavender Mist */
       --paper: #F7F6FC;
       --paper-elev: #EFEDF8;
+      --ink: #751CB4;
+      --vivid: #B339EC;
+      --deep: #1E162F;
+      --dusk: #322947;
+      --indigo: #453B73;
+      --amethyst: #635080;
+      --periwinkle: #958DEC;
+      --lavender: #CAC7ED;
+      --gold: #FFB570;
 
-      /* Exact extracted GIF colors */
-      --ink: #751CB4;          /* Royal Electric Violet (7.4:1 contrast on #F7F6FC) */
-      --vivid: #B339EC;        /* Neon Orchid Crown Violet (vivid stage & highlights) */
-      --deep: #1E162F;         /* Obsidian Violet (pixel outlines -> body ink) */
-      --dusk: #322947;         /* Midnight Dusk (dark stage & gaming bars) */
-      --indigo: #453B73;       /* Deep Indigo */
-      --amethyst: #635080;     /* Muted Amethyst (dominant sprite body -> soft text) */
-      --periwinkle: #958DEC;   /* Periwinkle Glow (sprite eyes) */
-      --lavender: #CAC7ED;     /* Lavender Mist (sprite highlight -> vector trace) */
-      --gold: #FFB570;         /* Warm Amber Gold (sprite chain -> surgical micro-accent) */
-
-      /* Semantic tokens that adapt cleanly in Dark Mode */
       --strip-bg: #1E162F;
       --strip-fg: #F7F6FC;
       --stage-band-bg: #751CB4;
@@ -52,25 +50,21 @@
       --bar-game: #322947;
       --bar-idle: #CAC7ED;
 
-      --ink-wash: rgba(117, 28, 180, 0.06);
-      --ink-wash-strong: rgba(179, 57, 236, 0.13);
-
+      --ink-wash: rgba(117, 28, 180, 0.055);
       --rule: 1px dotted var(--ink);
-      --rule-solid: 1px solid var(--ink);
       --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-condensed: "Oswald", "Bricolage Grotesque", sans-serif;
       --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --gutter: clamp(16px, 3vw, 44px);
+      --gutter: clamp(18px, 3vw, 44px);
     }
 
     [data-theme="dark"] {
       --paper: #161024;
-      --paper-elev: #211936;
-      --ink: #C87BFF;          /* Bright Crown Orchid (7.1:1 contrast on #161024) */
-      --vivid: #B339EC;        /* Exact GIF Crown Violet */
-      --deep: #F1EFFB;         /* Crisp Lavender-White body ink */
+      --paper-elev: #201834;
+      --ink: #C87BFF;
+      --vivid: #B339EC;
+      --deep: #F1EFFB;
       --indigo: #CAC7ED;
-      --amethyst: #A79FCC;     /* Soft Periwinkle secondary text (7.2:1 contrast) */
+      --amethyst: #A39BC6;
 
       --strip-bg: #0E0A18;
       --strip-fg: #F1EFFB;
@@ -82,14 +76,15 @@
       --sel-bg: #B339EC;
       --sel-fg: #FFFFFF;
       --bar-game: #635080;
-      --bar-idle: #322947;
+      --bar-idle: #2F2647;
 
-      --ink-wash: rgba(200, 123, 255, 0.09);
-      --ink-wash-strong: rgba(179, 57, 236, 0.22);
-      --rule: 1px dotted rgba(200, 123, 255, 0.48);
+      --ink-wash: rgba(200, 123, 255, 0.08);
+      --rule: 1px dotted rgba(200, 123, 255, 0.42);
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
     }
 
@@ -99,7 +94,8 @@
       -webkit-text-stroke-color: transparent;
     }
 
-    html, body {
+    html,
+    body {
       margin: 0;
       padding: 0;
       background: var(--paper);
@@ -136,7 +132,7 @@
     }
 
     /* =====================================================================
-       1. TOP STATUS STRIP (#1E162F Obsidian Violet + #FFB570 Gold Pulse)
+       1. TOP STATUS STRIP (Real AW presence + real Linux uptime + theme)
        ===================================================================== */
     .live-strip {
       background: var(--strip-bg);
@@ -149,34 +145,50 @@
       gap: 6px 16px;
       font-family: var(--font-mono);
       font-size: 11px;
-      letter-spacing: 0.03em;
-      border-bottom: 1px dotted rgba(202, 199, 237, 0.22);
+      letter-spacing: 0.02em;
+      border-bottom: 1px dotted rgba(202, 199, 237, 0.2);
     }
 
-    .live-strip-left {
+    .live-strip-left,
+    .live-strip-right {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       min-width: 0;
     }
 
-    .live-strip-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--gold);
+      flex: none;
+    }
+
+    .pulse-dot.afk {
+      background: var(--amethyst);
+    }
+
+    .accent-gold {
+      color: var(--gold);
+    }
+
+    .accent-lav {
+      color: var(--lavender);
+    }
+
+    .muted-strip {
+      opacity: 0.7;
     }
 
     .theme-toggle {
       appearance: none;
-      border: 1px dotted rgba(202, 199, 237, 0.45);
+      border: 1px dotted rgba(202, 199, 237, 0.42);
       background: transparent;
       color: var(--lavender);
       font-family: var(--font-mono);
       font-size: 10.5px;
-      letter-spacing: 0.04em;
-      padding: 3px 8px;
+      padding: 2px 8px;
       cursor: pointer;
-      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
     }
 
     .theme-toggle:hover {
@@ -185,36 +197,8 @@
       color: #FFFFFF;
     }
 
-    .brand-mini {
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: 13px;
-      letter-spacing: -0.02em;
-      color: var(--strip-fg);
-      margin-right: 4px;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      background: var(--gold);
-      flex: none;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.85); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-
-    .accent-gold { color: var(--gold); }
-    .accent-lav { color: var(--lavender); }
-    .muted-strip { opacity: 0.72; }
-
     /* =====================================================================
-       2. THREE-SECTION TOP MENU (Aligned & Prominent)
-          LEFT: Blog  |  CENTER (Default): Logger  |  RIGHT: Portafolio
+       2. THREE-SECTION TOP MENU (Aligned: Blog | Logger | Portafolio)
        ===================================================================== */
     .top-menu-bar {
       position: sticky;
@@ -222,7 +206,7 @@
       z-index: 40;
       background: var(--paper);
       border-bottom: var(--rule);
-      padding: 14px var(--gutter);
+      padding: 13px var(--gutter);
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: center;
@@ -234,9 +218,17 @@
       min-width: 0;
     }
 
-    .menu-slot.slot-left { justify-content: flex-start; }
-    .menu-slot.slot-center { justify-content: center; }
-    .menu-slot.slot-right { justify-content: flex-end; }
+    .menu-slot.slot-left {
+      justify-content: flex-start;
+    }
+
+    .menu-slot.slot-center {
+      justify-content: center;
+    }
+
+    .menu-slot.slot-right {
+      justify-content: flex-end;
+    }
 
     .menu-btn {
       appearance: none;
@@ -244,23 +236,21 @@
       background: transparent;
       color: var(--ink);
       font-family: var(--font-display);
-      font-size: clamp(16px, 1.55vw, 21px);
+      font-size: clamp(16px, 1.5vw, 20px);
       font-weight: 800;
       letter-spacing: -0.025em;
-      padding: 10px clamp(18px, 2.5vw, 36px);
+      padding: 9px clamp(16px, 2.3vw, 32px);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       line-height: 1;
-      transition: background 0.14s ease, color 0.14s ease, border-style 0.14s ease, transform 0.12s ease;
     }
 
     .menu-btn:hover:not([aria-current="page"]) {
       background: var(--ink-wash);
       border-style: solid;
-      transform: translateY(-1px);
     }
 
     .menu-btn[aria-current="page"] {
@@ -270,8 +260,8 @@
     }
 
     .menu-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       background: var(--gold);
       display: none;
       flex: none;
@@ -281,9 +271,6 @@
       display: inline-block;
     }
 
-    /* =====================================================================
-       VIEW CONTAINERS (Blog | Logger | Portfolio)
-       ===================================================================== */
     .view-panel {
       display: none;
     }
@@ -293,115 +280,20 @@
     }
 
     /* =====================================================================
-       SHARED EDITORIAL SECTION SCAFFOLDING
-       ===================================================================== */
-    .section {
-      padding: clamp(24px, 3.8vw, 44px) var(--gutter);
-      border-bottom: var(--rule);
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px 24px;
-      margin-bottom: 20px;
-    }
-
-    .section-num {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .section-title {
-      margin: 0;
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: clamp(24px, 3.1vw, 36px);
-      line-height: 1.02;
-      letter-spacing: -0.035em;
-      color: var(--ink);
-    }
-
-    .section-desc {
-      margin: 0;
-      font-size: 14px;
-      color: var(--amethyst);
-      max-width: 44ch;
-      line-height: 1.45;
-    }
-
-    /* Calcite-signature buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 16px;
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      transition: background 0.14s, color 0.14s, border-style 0.14s, transform 0.1s;
-    }
-
-    .btn:active { transform: translateY(1px); }
-
-    .btn-solid {
-      border: 1px solid var(--btn-fill);
-      background: var(--btn-fill);
-      color: var(--btn-fill-fg);
-    }
-
-    .btn-solid:hover {
-      background: var(--paper);
-      color: var(--ink);
-      border-color: var(--ink);
-    }
-
-    .btn-dotted {
-      border: 1px dotted var(--ink);
-      background: transparent;
-      color: var(--ink);
-    }
-
-    .btn-dotted:hover {
-      border-style: solid;
-      background: var(--btn-fill);
-      border-color: var(--btn-fill);
-      color: var(--btn-fill-fg);
-    }
-
-    /* =====================================================================
-       VIEW 1 (MIDDLE / DEFAULT): LOGGER
+       3. HERO (Layered cape + title + sitting sprite | raw note & links)
        ===================================================================== */
     .hero-top {
-      padding: clamp(6px, 1.2vw, 14px) var(--gutter) clamp(20px, 2.8vw, 34px);
+      padding: clamp(6px, 1.2vw, 14px) var(--gutter) clamp(20px, 2.8vw, 32px);
       display: grid;
       grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
       gap: clamp(18px, 3vw, 40px);
       align-items: end;
     }
 
-    .hero-brand-col {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    /* Proportional em-based stage so capa.png sits behind both words while
-       sitting.gif rests in front (arm on "csinhache", seat on ".log") */
     .hero-title {
       margin: 0;
       padding-top: 1.25em;
-      padding-bottom: 0.56em;
+      padding-bottom: 0.45em;
       font-family: var(--font-display);
       font-weight: 800;
       font-size: clamp(36px, 5vw, 72px);
@@ -422,8 +314,6 @@
       -webkit-text-stroke: 5px var(--paper);
     }
 
-    /* No transform / z-index on .title-ext so cape (z:1) and sprite (z:3)
-       share .hero-title's stacking context with .title-main (z:2) */
     .title-ext {
       position: relative;
       top: 0.36em;
@@ -462,137 +352,62 @@
       z-index: 3;
     }
 
-    .hero-title .accent-vivid {
-      color: var(--vivid);
+    .hero-aside {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 6px;
     }
 
     .hero-lead {
       margin: 0;
-      font-size: clamp(15px, 1.45vw, 20px);
-      line-height: 1.35;
-      letter-spacing: -0.02em;
+      font-size: clamp(15px, 1.35vw, 18px);
+      line-height: 1.42;
+      letter-spacing: -0.01em;
       color: var(--deep);
-      max-width: 40ch;
+      max-width: 38ch;
     }
 
-    .hero-actions {
-      margin-top: 16px;
+    .hero-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .hero-note {
-      margin: 11px 0 0;
+      gap: 14px;
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--amethyst);
+      font-size: 12px;
+      color: var(--ink);
     }
 
-    .sprite-box {
-      border: var(--rule);
-      background: var(--paper-elev);
-      padding: 8px 10px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+    .hero-links a {
+      border-bottom: 1px dotted var(--ink);
+      padding-bottom: 1px;
     }
 
-    .sprite-box img {
-      width: 112px;
-      height: 112px;
-      object-fit: contain;
+    .hero-links a:hover {
+      border-bottom-style: solid;
+      color: var(--vivid);
     }
 
-    .sprite-caption {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      color: var(--amethyst);
-      letter-spacing: 0.04em;
-    }
-
-    /* Hermes-style saturated color stage (#751CB4 / #B339EC border accent -> #322947 canvas) */
+    /* =====================================================================
+       4. DUAL-MONITOR MOUSE STAGE
+       ===================================================================== */
     .stage-band {
       background: var(--stage-band-bg);
-      color: var(--strip-fg);
-      padding: clamp(18px, 2.6vw, 30px) var(--gutter);
+      padding: clamp(16px, 2.4vw, 26px) var(--gutter);
       border-top: 3px solid var(--vivid);
       border-bottom: var(--rule);
     }
 
-    .stage-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px 16px;
-      margin-bottom: 12px;
-    }
-
-    .stage-title {
-      font-family: var(--font-condensed);
-      font-weight: 500;
-      font-size: 15px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--paper);
-    }
-
-    .stage-sub {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--lavender);
-    }
-
     .tracker-frame {
       background: var(--canvas-bg);
-      border: 1px solid rgba(202, 199, 237, 0.35);
+      border: 1px solid rgba(202, 199, 237, 0.32);
       position: relative;
       overflow: hidden;
-    }
-
-    .frame-chrome {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      background: var(--deep);
-      border-bottom: 1px dotted rgba(202, 199, 237, 0.25);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--lavender);
-    }
-
-    .chrome-dots {
-      display: inline-flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .chrome-dot {
-      width: 8px;
-      height: 8px;
-      border: 1px solid rgba(202, 199, 237, 0.45);
-    }
-
-    .chrome-dot.gold {
-      background: var(--gold);
-      border-color: var(--gold);
-    }
-
-    .chrome-dot.vivid {
-      background: var(--vivid);
-      border-color: var(--vivid);
     }
 
     .canvas-wrap {
       position: relative;
       height: 224px;
       width: 100%;
-      cursor: crosshair;
       user-select: none;
     }
 
@@ -602,26 +417,24 @@
       height: 100%;
     }
 
-    .canvas-overlay-hint {
+    .screen-tag {
       position: absolute;
-      top: 12px;
-      left: 14px;
+      top: 10px;
       font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--gold);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lavender);
+      opacity: 0.45;
       pointer-events: none;
-      letter-spacing: 0.03em;
     }
 
-    .canvas-coords {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--lavender);
-      opacity: 0.8;
-      pointer-events: none;
+    .screen-tag.left {
+      left: 12px;
+    }
+
+    .screen-tag.right {
+      right: 12px;
     }
 
     .canvas-bar {
@@ -639,26 +452,10 @@
       pointer-events: none;
     }
 
-    .screen-tag {
-      position: absolute;
-      top: 10px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--lavender);
-      opacity: 0.45;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .screen-tag.left { left: 12px; }
-    .screen-tag.right { right: 12px; }
-
     .canvas-readout {
       background: var(--vivid);
       color: #FFFFFF;
-      padding: 6px 10px;
+      padding: 5px 10px;
       font-weight: 500;
       border: 1px solid var(--lavender);
       pointer-events: auto;
@@ -678,12 +475,11 @@
       color: var(--lavender);
       font-family: var(--font-mono);
       font-size: 11px;
-      padding: 6px 10px;
+      padding: 5px 10px;
       cursor: pointer;
-      transition: background 0.12s, color 0.12s;
     }
 
-    .canvas-ctrl-btn + .canvas-ctrl-btn {
+    .canvas-ctrl-btn+.canvas-ctrl-btn {
       border-left: 1px dotted var(--lavender);
     }
 
@@ -692,125 +488,127 @@
       color: #1E162F;
     }
 
-    /* 4-column Live Pulse KPI strip */
-    .kpi-grid {
+    /* =====================================================================
+       5. RAW NUMBERS STRIP (Zero fluff, single source per metric)
+       ===================================================================== */
+    .vitals-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      border: var(--rule);
+      border-bottom: var(--rule);
     }
 
-    .kpi-cell {
-      padding: 18px 16px;
+    .vital-cell {
+      padding: 20px var(--gutter);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--paper);
-      transition: background 0.14s;
+      gap: 6px;
     }
 
-    .kpi-cell:not(:last-child) {
-      border-right: var(--rule);
+    .vital-cell+.vital-cell {
+      border-left: var(--rule);
     }
 
-    .kpi-cell:hover {
-      background: var(--ink-wash);
-    }
-
-    .kpi-label {
+    .vital-label {
       font-family: var(--font-mono);
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      color: var(--amethyst);
     }
 
-    .kpi-value {
+    .vital-value {
       font-family: var(--font-display);
       font-weight: 800;
-      font-size: clamp(26px, 2.7vw, 35px);
-      line-height: 0.98;
+      font-size: clamp(26px, 2.8vw, 36px);
+      line-height: 1;
       letter-spacing: -0.04em;
       color: var(--deep);
     }
 
-    .kpi-sub {
+    .vital-meta {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--amethyst);
-      line-height: 1.4;
     }
 
-    .kpi-fun {
+    /* =====================================================================
+       6. SHARED SECTION BANDS (Quiet mono headers, zero marketing blurbs)
+       ===================================================================== */
+    .band {
+      padding: clamp(24px, 3.4vw, 40px) var(--gutter);
+      border-bottom: var(--rule);
+    }
+
+    .band-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .band-title {
+      margin: 0;
+      font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--indigo);
-      padding-top: 8px;
-      border-top: var(--rule);
-      line-height: 1.35;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink);
     }
 
-    /* Quirky Telemetry split */
-    .range-tabs {
+    .range-tabs,
+    .mini-tabs {
       display: inline-flex;
       border: 1px solid var(--ink);
       font-family: var(--font-mono);
       font-size: 11px;
     }
 
-    .range-tab {
+    .range-tab,
+    .mini-tab {
       appearance: none;
       border: 0;
       background: transparent;
       color: var(--ink);
-      padding: 7px 12px;
+      padding: 6px 11px;
       cursor: pointer;
       font-family: inherit;
       font-size: inherit;
-      font-weight: 500;
     }
 
-    .range-tab + .range-tab {
+    .mini-tab {
+      font-size: 10px;
+      padding: 3px 8px;
+    }
+
+    .range-tab+.range-tab,
+    .mini-tab+.mini-tab {
       border-left: var(--rule);
     }
 
-    .range-tab[aria-pressed="true"] {
+    .range-tab[aria-pressed="true"],
+    .mini-tab[aria-pressed="true"] {
       background: var(--btn-fill);
       color: var(--btn-fill-fg);
     }
 
-    .telemetry-split {
+    /* =====================================================================
+       7. ACTIVITY SPLIT (24h rhythm chart + clean tabular breakdown)
+       ===================================================================== */
+    .activity-split {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      gap: 22px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: clamp(20px, 3vw, 40px);
       align-items: start;
-    }
-
-    .panel-box {
-      border: var(--rule);
-      padding: 18px;
-      background: var(--paper);
-    }
-
-    .panel-title {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
     }
 
     .rhythm-chart {
       display: grid;
       grid-template-columns: repeat(24, minmax(0, 1fr));
       gap: 4px;
-      height: 146px;
+      height: 152px;
       align-items: end;
       padding-bottom: 8px;
       border-bottom: var(--rule);
@@ -829,10 +627,21 @@
       min-height: 2px;
     }
 
-    .seg-code { background: var(--ink); }
-    .seg-game { background: var(--bar-game); }
-    .seg-music { background: var(--vivid); }
-    .seg-idle { background: var(--bar-idle); }
+    .seg-code {
+      background: var(--ink);
+    }
+
+    .seg-game {
+      background: var(--bar-game);
+    }
+
+    .seg-music {
+      background: var(--vivid);
+    }
+
+    .seg-idle {
+      background: var(--bar-idle);
+    }
 
     .rhythm-axis {
       display: flex;
@@ -847,10 +656,10 @@
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
-      margin-top: 14px;
+      margin-top: 12px;
       font-family: var(--font-mono);
       font-size: 11px;
-      color: var(--deep);
+      color: var(--amethyst);
     }
 
     .legend-item {
@@ -860,81 +669,39 @@
     }
 
     .legend-sq {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       display: inline-block;
     }
 
-    .media-strip {
-      margin-top: 16px;
-      padding-top: 14px;
+    .cat-line {
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: var(--rule);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 12px;
-    }
-
-    .media-card {
-      padding: 10px 12px;
-      background: var(--ink-wash);
-      border: var(--rule);
-    }
-
-    .media-kicker {
       font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      color: var(--ink);
-      letter-spacing: 0.06em;
-    }
-
-    .media-main {
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 11.5px;
       color: var(--deep);
-      margin-top: 4px;
     }
 
-    .media-meta {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--amethyst);
-      margin-top: 3px;
-    }
-
-    /* Quirky Micro-Facts Ledger */
     .ledger {
-      border: var(--rule);
-      background: var(--paper);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
     }
 
     .ledger-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1.15fr) auto;
-      gap: 4px 12px;
-      padding: 11px 14px;
+      display: flex;
       align-items: baseline;
-      transition: background 0.12s;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 2px;
     }
 
-    .ledger-row + .ledger-row {
+    .ledger-row+.ledger-row {
       border-top: var(--rule);
     }
 
-    .ledger-row:hover {
-      background: var(--ink-wash);
-    }
-
     .ledger-key {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--deep);
-    }
-
-    .ledger-note {
-      grid-column: 1 / -1;
-      font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 13.5px;
       color: var(--amethyst);
     }
 
@@ -942,53 +709,47 @@
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 500;
-      color: var(--ink);
+      color: var(--deep);
       text-align: right;
-      white-space: nowrap;
     }
 
     /* =====================================================================
-       LIVE MUSIC & PLAY HISTORY SECTION (Sonora + ListenBrainz csinhache)
+       8. MUSIC (Single clean home: Sonora live + Top Artists + History)
        ===================================================================== */
     .music-grid {
       display: grid;
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-      gap: 22px;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(20px, 3vw, 40px);
       align-items: start;
     }
 
-    .now-card {
-      border: var(--rule);
-      background: var(--paper);
-      padding: 16px;
+    .now-block {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 18px;
     }
 
     .now-top {
       display: flex;
       gap: 14px;
       align-items: center;
+      padding-bottom: 16px;
+      border-bottom: var(--rule);
     }
 
     .now-art {
-      width: 76px;
-      height: 76px;
+      width: 72px;
+      height: 72px;
       flex: none;
       object-fit: cover;
       border: 1px solid var(--ink);
       background: var(--dusk);
-      display: block;
     }
 
     .now-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      display: inline-block;
       font-family: var(--font-mono);
       font-size: 10px;
-      text-transform: uppercase;
       letter-spacing: 0.06em;
       padding: 2px 7px;
       background: var(--btn-fill);
@@ -1003,10 +764,9 @@
 
     .now-title {
       margin: 6px 0 2px;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.025em;
-      color: var(--deep);
       line-height: 1.15;
     }
 
@@ -1022,47 +782,16 @@
       color: var(--amethyst);
     }
 
-    .top-artists-box {
-      padding-top: 12px;
-      border-top: var(--rule);
-    }
-
     .top-artists-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       margin-bottom: 10px;
       font-family: var(--font-mono);
       font-size: 11px;
-      color: var(--ink);
+      color: var(--amethyst);
       text-transform: uppercase;
       letter-spacing: 0.05em;
-    }
-
-    .mini-tabs {
-      display: inline-flex;
-      border: 1px solid var(--ink);
-    }
-
-    .mini-tab {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      padding: 3px 8px;
-      cursor: pointer;
-    }
-
-    .mini-tab + .mini-tab {
-      border-left: var(--rule);
-    }
-
-    .mini-tab[aria-pressed="true"] {
-      background: var(--btn-fill);
-      color: var(--btn-fill-fg);
     }
 
     .artist-bar-list {
@@ -1076,12 +805,11 @@
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 4px 10px;
       align-items: center;
-      font-size: 12.5px;
+      font-size: 13px;
     }
 
     .artist-name {
       font-weight: 600;
-      color: var(--deep);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1095,9 +823,8 @@
 
     .artist-track {
       grid-column: 1 / -1;
-      height: 5px;
+      height: 4px;
       background: var(--paper-elev);
-      overflow: hidden;
     }
 
     .artist-fill {
@@ -1106,31 +833,25 @@
     }
 
     .history-list {
-      border: var(--rule);
-      background: var(--paper);
+      border-top: var(--rule);
+      border-bottom: var(--rule);
     }
 
     .history-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
-      gap: 3px 12px;
-      padding: 10px 14px;
+      gap: 2px 14px;
+      padding: 10px 2px;
       align-items: baseline;
-      transition: background 0.12s;
     }
 
-    .history-row + .history-row {
+    .history-row+.history-row {
       border-top: var(--rule);
     }
 
-    .history-row:hover {
-      background: var(--ink-wash);
-    }
-
     .history-track {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
-      color: var(--deep);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1158,354 +879,87 @@
       white-space: nowrap;
     }
 
-    /* GIF Palette Specimen Strip */
-    .specimen-grid {
-      display: grid;
-      grid-template-columns: repeat(9, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .specimen-card {
-      border: var(--rule);
-      padding: 6px;
-      background: var(--paper);
-    }
-
-    .specimen-chip {
-      height: 38px;
-      width: 100%;
-      border: 1px solid rgba(30, 22, 47, 0.14);
-      margin-bottom: 6px;
-    }
-
-    .specimen-hex {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 500;
-      color: var(--deep);
-    }
-
-    .specimen-name {
-      font-size: 10px;
-      color: var(--amethyst);
-      margin-top: 2px;
-      line-height: 1.25;
-    }
-
     /* =====================================================================
-       VIEW 2 (LEFT): BLOG — INSPIRED & AS SIMPLE AS geohot.github.io/blog/
-       Stripped-down single column, pure dates + links + clean post reader.
+       9. PORTAFOLIO (Raw editorial list — zero invented build stats)
        ===================================================================== */
-    .blog-wrap {
-      max-width: 700px;
-      margin: 0 auto;
-      padding: clamp(32px, 5vw, 56px) var(--gutter) clamp(44px, 6vw, 72px);
+    .portfolio-wrap {
+      padding: clamp(28px, 4vw, 48px) var(--gutter);
     }
 
-    .blog-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      padding-bottom: 20px;
-      border-bottom: var(--rule);
-      margin-bottom: 28px;
-    }
-
-    .blog-heading {
-      margin: 0;
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: 28px;
-      letter-spacing: -0.03em;
-      color: var(--deep);
-    }
-
-    .blog-tagline {
-      margin: 6px 0 0;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--amethyst);
-      line-height: 1.45;
-    }
-
-    .blog-sprite {
-      width: 68px;
-      height: 68px;
-      flex: none;
-      object-fit: contain;
-    }
-
-    .blog-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .blog-item {
-      padding: 14px 0;
-    }
-
-    .blog-item + .blog-item {
-      border-top: var(--rule);
-    }
-
-    .blog-date {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--amethyst);
-      margin-bottom: 3px;
-    }
-
-    .blog-link {
-      appearance: none;
-      border: 0;
-      background: transparent;
-      padding: 0;
-      text-align: left;
-      cursor: pointer;
-      font-family: var(--font-display);
-      font-size: 21px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      line-height: 1.25;
-      transition: color 0.12s;
-    }
-
-    .blog-link:hover {
-      color: var(--vivid);
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
-    /* Clean single-column post reader */
-    .blog-reader {
-      display: none;
-    }
-
-    .blog-reader.open {
-      display: block;
-    }
-
-    .blog-back {
-      appearance: none;
-      border: var(--rule);
-      background: transparent;
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 6px 12px;
-      cursor: pointer;
+    .portfolio-head {
       margin-bottom: 24px;
     }
 
-    .blog-back:hover {
-      background: var(--ink);
-      color: var(--paper);
-      border-style: solid;
-    }
-
-    .reader-title {
-      margin: 8px 0 20px;
-      font-size: clamp(26px, 3.6vw, 36px);
+    .portfolio-title {
+      margin: 0;
+      font-size: clamp(26px, 3.2vw, 38px);
       font-weight: 800;
       letter-spacing: -0.035em;
-      color: var(--deep);
-      line-height: 1.1;
-    }
-
-    .reader-body p {
-      margin: 0 0 16px;
-      font-size: 16px;
-      line-height: 1.68;
-      color: var(--deep);
-    }
-
-    .reader-body h2,
-    .reader-body h3,
-    .reader-body h4 {
-      margin: 26px 0 10px;
       color: var(--ink);
-      letter-spacing: -0.025em;
-      line-height: 1.2;
     }
 
-    .reader-body ul,
-    .reader-body ol {
-      margin: 0 0 16px;
-      padding-left: 22px;
-      font-size: 16px;
-      line-height: 1.65;
-      color: var(--deep);
+    .project-list {
+      border-top: var(--rule);
+      border-bottom: var(--rule);
     }
 
-    .reader-body blockquote {
-      margin: 0 0 16px;
-      padding: 8px 14px;
-      border-left: 3px solid var(--ink);
+    .project-row {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr) auto;
+      gap: 10px 24px;
+      padding: 20px 6px;
+      align-items: baseline;
+      transition: background 0.12s;
+    }
+
+    .project-row+.project-row {
+      border-top: var(--rule);
+    }
+
+    .project-row:hover {
       background: var(--ink-wash);
-      color: var(--indigo);
     }
 
-    .reader-body blockquote p:last-child {
-      margin-bottom: 0;
-    }
-
-    .reader-body pre {
-      margin: 0 0 16px;
-      padding: 12px 14px;
-      background: var(--deep);
-      color: var(--lavender);
-      overflow-x: auto;
+    .project-tag {
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 11px;
+      color: var(--amethyst);
+      text-transform: uppercase;
+    }
+
+    .project-name {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--deep);
+    }
+
+    .project-desc {
+      margin: 5px 0 0;
+      font-size: 14.5px;
       line-height: 1.5;
+      color: var(--amethyst);
+      max-width: 58ch;
     }
 
-    .reader-body pre code {
-      background: transparent;
-      border: 0;
-      padding: 0;
-      color: inherit;
-    }
-
-    .reader-body code {
+    .project-link {
       font-family: var(--font-mono);
-      font-size: 13.5px;
-      background: var(--paper-elev);
-      padding: 2px 5px;
-      border: var(--rule);
+      font-size: 12px;
       color: var(--ink);
+      white-space: nowrap;
     }
 
-    .reader-body a {
-      color: var(--ink);
+    .project-link:hover {
       text-decoration: underline;
       text-underline-offset: 3px;
-    }
-
-    .blog-empty {
-      padding: 22px 0;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.65;
-      color: var(--amethyst);
-    }
-
-    .blog-empty code {
-      background: var(--paper-elev);
-      border: var(--rule);
-      padding: 1px 5px;
-      color: var(--ink);
-    }
-
-    /* =====================================================================
-       VIEW 3 (RIGHT): PORTFOLIO
-       ===================================================================== */
-    .portfolio-hero {
-      padding: clamp(26px, 4vw, 44px) var(--gutter) clamp(20px, 3vw, 30px);
-      border-bottom: var(--rule);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .portfolio-sprite-wrap {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .portfolio-sprite {
-      width: 84px;
-      height: 84px;
-      object-fit: contain;
-      border: var(--rule);
-      background: var(--paper-elev);
-      padding: 4px;
-    }
-
-    .work-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      border: var(--rule);
-    }
-
-    .work-card {
-      padding: 22px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      transition: background 0.15s ease;
-    }
-
-    .work-card:nth-child(odd) {
-      border-right: var(--rule);
-    }
-
-    .work-card:nth-child(n+3) {
-      border-top: var(--rule);
-    }
-
-    .work-card:hover {
-      background: var(--ink-wash);
-    }
-
-    .work-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink);
-    }
-
-    .work-badge {
-      padding: 2px 7px;
-      border: var(--rule);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .work-title {
-      margin: 6px 0 0;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--deep);
-    }
-
-    .work-desc {
-      margin: 6px 0 0;
-      font-size: 14px;
-      line-height: 1.48;
-      color: var(--amethyst);
-    }
-
-    .work-telemetry {
-      padding-top: 12px;
-      border-top: var(--rule);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--ink);
     }
 
     /* =====================================================================
        FOOTER
        ===================================================================== */
     .site-footer {
-      padding: 16px var(--gutter);
+      padding: 15px var(--gutter);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -1518,90 +972,78 @@
     }
 
     /* =====================================================================
-       RESPONSIVE BREAKPOINTS (razor-sharp at 728px preview & 1280px desktop)
+       RESPONSIVE
        ===================================================================== */
     @media (max-width: 960px) {
-      .hero-top {
-        grid-template-columns: 1fr;
-      }
-      .kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .kpi-cell:nth-child(2) {
-        border-right: 0;
-      }
-      .kpi-cell:nth-child(n+3) {
-        border-top: var(--rule);
-      }
-      .telemetry-split,
+
+      .hero-top,
+      .activity-split,
       .music-grid {
         grid-template-columns: 1fr;
       }
-      .specimen-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      .vitals-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .vital-cell:nth-child(3) {
+        border-left: 0;
+      }
+
+      .vital-cell:nth-child(n+3) {
+        border-top: var(--rule);
       }
     }
 
-    @media (max-width: 600px) {
+    @media (max-width: 640px) {
       .menu-btn {
-        font-size: 13.5px;
+        font-size: 14px;
+        padding: 8px 14px;
       }
-      .work-grid {
+
+      .vitals-strip {
         grid-template-columns: 1fr;
       }
-      .work-card:nth-child(odd) {
-        border-right: 0;
-      }
-      .work-card + .work-card {
+
+      .vital-cell+.vital-cell {
+        border-left: 0;
         border-top: var(--rule);
       }
-      .media-strip {
+
+      .project-row {
         grid-template-columns: 1fr;
-      }
-      .kpi-grid {
-        grid-template-columns: 1fr;
-      }
-      .kpi-cell:not(:last-child) {
-        border-right: 0;
-        border-bottom: var(--rule);
-      }
-      .kpi-cell:nth-child(n+3) {
-        border-top: 0;
+        gap: 6px;
       }
     }
   </style>
 </head>
+
 <body>
   <div class="site-shell">
     <!-- 1. TOP STATUS STRIP -->
     <div class="live-strip">
       <div class="live-strip-left">
-        <span class="brand-mini">csinhache.log</span>
-        <span class="muted-strip">/</span>
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <span id="stripLiveText"><strong class="accent-gold">EN VIVO</strong> · <span class="accent-lav">Conectando con Sonora y ListenBrainz (csinhache)…</span></span>
+        <span class="pulse-dot" id="stripDot" aria-hidden="true"></span>
+        <span id="stripStatus"><strong class="accent-gold">EN LÍNEA</strong> · <span
+            class="accent-lav">csinhache</span></span>
       </div>
       <div class="live-strip-right">
-        <span class="muted-strip">SESIÓN <span id="uptimeReadout">06:14:22</span></span>
-        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Cambiar modo oscuro">◐ OSCURO</button>
+        <span class="muted-strip" id="stripUptime">PC —</span>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Cambiar modo oscuro">◐ DARK MODE</button>
       </div>
     </div>
 
-    <!-- 2. THREE-SECTION TOP MENU: LEFT = Blog | MIDDLE (Apex / Default) = Logger | RIGHT = Portafolio -->
+    <!-- 2. THREE-SECTION TOP MENU -->
     <nav class="top-menu-bar" aria-label="Secciones principales">
       <div class="menu-slot slot-left">
-        <a class="menu-btn" href="./blog/">
-          Blog
-        </a>
+        <a class="menu-btn" href="./blog/">Blog</a>
       </div>
-
       <div class="menu-slot slot-center">
         <button type="button" class="menu-btn" data-view="logger" aria-current="page">
           <span class="menu-dot" aria-hidden="true"></span>
           Logger
         </button>
       </div>
-
       <div class="menu-slot slot-right">
         <button type="button" class="menu-btn" data-view="portfolio" aria-current="false">
           <span class="menu-dot" aria-hidden="true"></span>
@@ -1612,39 +1054,42 @@
 
     <main>
       <!-- =================================================================
-           DEFAULT MIDDLE SECTION: LOGGER
+           LOGGER (DEFAULT)
            ================================================================= -->
       <div id="view-logger" class="view-panel active">
         <section class="hero-top">
-          <div class="hero-brand-col">
+          <div>
             <h1 class="hero-title">
-              <span class="title-main">csinhache</span><span class="title-ext"><img class="pixel-art hero-cape" src="./assets/capa.png?v=2" alt="" aria-hidden="true" /><span class="title-ext-text"><span class="title-ext-dot">.</span>log</span><img class="pixel-art hero-sprite" src="./assets/sitting.gif?v=2" alt="Personaje pixelado descansando sobre csinhache.log" /></span>
+              <span class="title-main">csinhache</span><span class="title-ext"><img class="pixel-art hero-cape"
+                  src="./assets/capa.png?v=2" alt="" aria-hidden="true" /><span class="title-ext-text"><span
+                    class="title-ext-dot">.</span>log</span><img class="pixel-art hero-sprite"
+                  src="./assets/sitting.gif?v=2" alt="Personaje pixelado descansando sobre csinhache.log" /></span>
             </h1>
           </div>
 
-          <div>
+          <div class="hero-aside">
             <p class="hero-lead">
-              Un registro en vivo de todo lo curioso que ve mi computadora — kilómetros de mouse, ratos inactivo, juegos, música en bucle y palabras escritas.
+              Registro automático de mi actividad: cursor, teclado, tiempo activo y música.
             </p>
-            <div class="hero-actions">
-              <button type="button" class="btn btn-solid" data-jump="portfolio">Ver Portafolio →</button>
-              <a class="btn btn-dotted" href="./blog/">Leer Blog</a>
+            <div class="hero-links">
+              <a href="https://github.com/carlossinhache" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              <a href="https://listenbrainz.org/user/csinhache/" target="_blank" rel="noopener noreferrer">ListenBrainz
+                ↗</a>
+              <a href="./stats.json" target="_blank" rel="noopener noreferrer">stats.json ↗</a>
             </div>
           </div>
         </section>
 
-        <!-- HERMES-STYLE SATURATED VIOLET STAGE + MINIMAL DESKTOP MOUSE TRAIL -->
-        <section class="stage-band" aria-label="Recorrido del mouse en mi escritorio">
+        <!-- DUAL-MONITOR MOUSE TRAIL -->
+        <section class="stage-band" aria-label="Mi mouse en mi escritorio">
           <div class="tracker-frame">
-            <div class="canvas-wrap" id="canvasWrap" style="cursor:default;">
+            <div class="canvas-wrap" id="canvasWrap">
               <canvas id="cursorCanvas"></canvas>
               <span class="screen-tag left" aria-hidden="true">Pantalla 1</span>
               <span class="screen-tag right" aria-hidden="true">Pantalla 2</span>
 
               <div class="canvas-bar">
-                <div class="canvas-readout" id="liveOdometer">
-                  0.0 m · 0 clics
-                </div>
+                <div class="canvas-readout" id="liveOdometer">—</div>
                 <div class="canvas-controls">
                   <button type="button" class="canvas-ctrl-btn" id="btnReplay">↻ Repetir</button>
                   <button type="button" class="canvas-ctrl-btn" id="btnPause">Pausa</button>
@@ -1654,71 +1099,43 @@
           </div>
         </section>
 
-        <!-- 01 / PULSO EN VIVO -->
-        <section class="section">
-          <div class="section-head">
-            <div>
-              <span class="section-num">01 / SIGNOS VITALES</span>
-              <h2 class="section-title">Pulso en vivo</h2>
-            </div>
-            <p class="section-desc">
-              Contadores resumidos sincronizados desde mis sensores locales, historial musical y actividad diaria.
-            </p>
+        <!-- RAW DAILY NUMBERS STRIP -->
+        <section class="vitals-strip" aria-label="Resumen de hoy">
+          <div class="vital-cell">
+            <span class="vital-label">Cursor hoy</span>
+            <span class="vital-value" id="kpiMouseVal">—</span>
+            <span class="vital-meta" id="kpiMouseSub">esperando datos</span>
           </div>
-
-          <div class="kpi-grid">
-            <article class="kpi-cell">
-              <div class="kpi-label"><span>Distancia del mouse</span><span id="kpiMouseUnit">KM</span></div>
-              <div class="kpi-value" id="kpiMouseVal">1.42 km</div>
-              <div class="kpi-sub" id="kpiMouseSub">418.6 km en el año · 3,412 clics hoy</div>
-              <div class="kpi-fun" id="kpiMouseFun">Aproximadamente 14 canchas de fútbol recorridas hoy entre dos monitores.</div>
-            </article>
-
-            <article class="kpi-cell">
-              <div class="kpi-label"><span>Palabras escritas</span><span>EST</span></div>
-              <div class="kpi-value" id="kpiWordsVal">4,820</div>
-              <div class="kpi-sub" id="kpiWordsSub">1.94M en el año · 24,100 teclas hoy</div>
-              <div class="kpi-fun" id="kpiWordsFun">74% código, 26% texto. Unas 24 novelas completas desde enero.</div>
-            </article>
-
-            <article class="kpi-cell">
-              <div class="kpi-label"><span>Activo vs. Inactivo</span><span id="kpiAfkTag">AFK</span></div>
-              <div class="kpi-value" id="kpiActiveVal">6h 14m</div>
-              <div class="kpi-sub" id="kpiActiveSub">2h 41m inactivo (30.1% AFK)</div>
-              <div class="kpi-fun" id="kpiActiveFun">Racha más larga mirando el techo: 38 minutos.</div>
-            </article>
-
-            <article class="kpi-cell">
-              <div class="kpi-label"><span>ListenBrainz</span><span>EN VIVO</span></div>
-              <div class="kpi-value" id="kpiScrobbles">114,336</div>
-              <div class="kpi-sub" id="kpiScrobbleSub">reproducciones totales · usuario: csinhache</div>
-              <div class="kpi-fun" id="kpiNowFun">En vivo desde Sonora y ListenBrainz.</div>
-            </article>
+          <div class="vital-cell">
+            <span class="vital-label">Teclado hoy</span>
+            <span class="vital-value" id="kpiWordsVal">—</span>
+            <span class="vital-meta" id="kpiWordsSub">esperando datos</span>
+          </div>
+          <div class="vital-cell">
+            <span class="vital-label">Activo hoy</span>
+            <span class="vital-value" id="kpiActiveVal">—</span>
+            <span class="vital-meta" id="kpiActiveSub">esperando datos</span>
+          </div>
+          <div class="vital-cell">
+            <span class="vital-label">Scrobbles</span>
+            <span class="vital-value" id="kpiScrobbles">—</span>
+            <span class="vital-meta" id="kpiScrobbleSub">ListenBrainz</span>
           </div>
         </section>
 
-        <!-- 02 / TELEMETRÍA CURIOSA -->
-        <section class="section">
-          <div class="section-head">
-            <div>
-              <span class="section-num">02 / DATOS CURIOSOS Y ESTADÍSTICAS</span>
-              <h2 class="section-title">Telemetría curiosa</h2>
-            </div>
-
-            <div class="range-tabs" role="group" aria-label="Periodo de telemetría">
+        <!-- ACTIVITY RHYTHM + RAW LEDGER -->
+        <section class="band" aria-label="Actividad por hora">
+          <div class="band-bar">
+            <h2 class="band-title" id="chartHeading">Actividad · Hoy</h2>
+            <div class="range-tabs" role="group" aria-label="Periodo">
               <button type="button" class="range-tab" data-range="today" aria-pressed="true">Hoy</button>
               <button type="button" class="range-tab" data-range="week" aria-pressed="false">7 días</button>
-              <button type="button" class="range-tab" data-range="all" aria-pressed="false">Histórico</button>
+              <button type="button" class="range-tab" data-range="all" aria-pressed="false">Todo</button>
             </div>
           </div>
 
-          <div class="telemetry-split">
-            <div class="panel-box">
-              <div class="panel-title">
-                <span id="chartHeading">RITMO 24 HORAS · HOY</span>
-                <span class="mono" id="chartTotal">TOTAL 11h 13m</span>
-              </div>
-
+          <div class="activity-split">
+            <div>
               <div class="rhythm-chart" id="rhythmChart"></div>
               <div class="rhythm-axis">
                 <span>00:00</span>
@@ -1727,173 +1144,101 @@
                 <span>18:00</span>
                 <span>23:00</span>
               </div>
-
               <div class="legend-row">
-                <span class="legend-item"><span class="legend-sq" style="background:var(--ink)"></span>Código / Trabajo</span>
-                <span class="legend-item"><span class="legend-sq" style="background:var(--bar-game)"></span>Juegos</span>
-                <span class="legend-item"><span class="legend-sq" style="background:var(--vivid)"></span>Solo música</span>
-                <span class="legend-item"><span class="legend-sq" style="background:var(--bar-idle)"></span>Inactivo / AFK</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--ink)"></span>Código</span>
+                <span class="legend-item"><span class="legend-sq"
+                    style="background:var(--bar-game)"></span>Juegos</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--vivid)"></span>Media</span>
+                <span class="legend-item"><span class="legend-sq" style="background:var(--bar-idle)"></span>AFK</span>
               </div>
-
-              <div class="media-strip">
-                <div class="media-card">
-                  <div class="media-kicker">♫ SONANDO AHORA (LISTENBRAINZ)</div>
-                  <div class="media-main" id="mediaMusicTitle">Cargando canción…</div>
-                  <div class="media-meta" id="mediaMusicMeta">Sincronizando con Sonora y ListenBrainz</div>
-                </div>
-                <div class="media-card">
-                  <div class="media-kicker">◈ ACTIVIDAD RECIENTE (AW)</div>
-                  <div class="media-main" id="mediaGameTitle">Sin juegos hoy</div>
-                  <div class="media-meta" id="mediaGameMeta">Esperando actividad de escritorio</div>
-                </div>
-              </div>
+              <div class="cat-line" id="catLine">Sin desglose aún.</div>
             </div>
 
             <div class="ledger" id="quirkLedger"></div>
           </div>
         </section>
 
-        <!-- 03 / REGISTRO MUSICAL (csinhache) -->
-        <section class="section" id="music-section">
-          <div class="section-head">
-            <div>
-              <span class="section-num">03 / AUDIO EN VIVO E HISTORIAL</span>
-              <h2 class="section-title">Registro musical</h2>
-            </div>
-            <p class="section-desc">
-              Reproducción en vivo desde <strong>Sonora</strong> junto con historial y artistas más escuchados en <strong>ListenBrainz (csinhache)</strong>.
-            </p>
+        <!-- MUSIC (SINGLE HOME: SONORA + LISTENBRAINZ) -->
+        <section class="band" aria-label="Música">
+          <div class="band-bar">
+            <h2 class="band-title">Música</h2>
+            <span class="mono" style="font-size:11px;color:var(--amethyst);">Mis scrobbles</span>
           </div>
 
           <div class="music-grid">
-            <div class="now-card">
+            <div class="now-block">
               <div class="now-top">
-                <img class="now-art" id="nowArt" src="https://i.ytimg.com/vi/ByWlTARiikg/mqdefault.jpg" alt="Portada de la canción actual" />
+                <img class="now-art" id="nowArt" src="" alt="Portada" style="display:none;" />
                 <div style="min-width:0;">
-                  <span class="now-badge" id="nowBadge">● CARGANDO SONORA…</span>
-                  <h3 class="now-title" id="nowTitle">Cargando canción…</h3>
-                  <div class="now-artist" id="nowArtist">csinhache · ListenBrainz</div>
+                  <span class="now-badge idle" id="nowBadge">CARGANDO</span>
+                  <h3 class="now-title" id="nowTitle">—</h3>
+                  <div class="now-artist" id="nowArtist">csinhache</div>
                 </div>
               </div>
 
-              <div class="top-artists-box">
+              <div>
                 <div class="top-artists-head">
-                  <span>TOP ARTISTAS (LISTENBRAINZ)</span>
+                  <span>Top artistas</span>
                   <div class="mini-tabs" role="group" aria-label="Periodo de artistas">
                     <button type="button" class="mini-tab" data-lb-range="month" aria-pressed="true">Mes</button>
                     <button type="button" class="mini-tab" data-lb-range="week" aria-pressed="false">Semana</button>
                   </div>
                 </div>
-                <div class="artist-bar-list" id="topArtistsList">
-                  <div class="mono" style="font-size:11px;color:var(--amethyst);">Cargando artistas…</div>
-                </div>
+                <div class="artist-bar-list" id="topArtistsList"></div>
               </div>
             </div>
 
-            <div class="history-list" id="recentListensList" aria-label="Historial reciente de ListenBrainz">
-              <div class="history-row">
-                <span class="history-track">Cargando escuchas recientes de csinhache…</span>
-                <span class="history-time">EN VIVO</span>
-              </div>
-            </div>
+            <div class="history-list" id="recentListensList" aria-label="Historial reciente"></div>
           </div>
-        </section>
-
-        <!-- 04 / MUESTRAS DE COLOR -->
-        <section class="section">
-          <div class="section-head">
-            <div>
-              <span class="section-num">04 / PALETA DE COLORES</span>
-              <h2 class="section-title">Muestras de color</h2>
-            </div>
-          </div>
-
-          <div class="specimen-grid" id="specimenGrid"></div>
         </section>
       </div>
 
       <!-- =================================================================
-           RIGHT SECTION: PORTAFOLIO
+           PORTAFOLIO (REAL PROJECTS ONLY — ZERO FAKE STATS)
            ================================================================= -->
       <div id="view-portfolio" class="view-panel">
-        <div class="portfolio-hero">
-          <div>
-            <span class="section-num">PORTAFOLIO / TRABAJOS SELECCIONADOS</span>
-            <h1 class="section-title">Cosas que construí</h1>
+        <section class="portfolio-wrap">
+          <div class="portfolio-head">
+            <h1 class="portfolio-title">Portafolio</h1>
           </div>
-          <p class="section-desc">
-            Herramientas, bots, paneles y experimentos — cada uno marcado con las pulsaciones y kilómetros de mouse que tomó construirlo.
-          </p>
-        </div>
 
-        <section class="section">
-          <div class="work-grid">
-            <article class="work-card">
+          <div class="project-list">
+            <article class="project-row">
+              <span class="project-tag">2026 · Web</span>
               <div>
-                <div class="work-top">
-                  <span>01 / TELEMETRÍA Y WEB</span>
-                  <span class="work-badge">ACTIVO</span>
-                </div>
-                <h3 class="work-title">Pipeline de csinhache.log</h3>
-                <p class="work-desc">
-                  Sistema local-first de telemetría que conecta ActivityWatch, evdev en Wayland, Sonora y ListenBrainz en un JSON privado y limpio para este sitio.
+                <h2 class="project-name">csinhache.log</h2>
+                <p class="project-desc">
+                  Este sitio. Estático en Nginx, sincronizado con ActivityWatch, evdev en Wayland, Sonora, ListenBrainz
+                  y notas públicas de Obsidian.
                 </p>
               </div>
-              <div class="work-telemetry">
-                <span>42h · 84,200 teclas · 1.8 km de mouse</span>
-                <span>INSPECCIONAR →</span>
-              </div>
+              <a class="project-link" href="https://github.com/carlossinhache/csinhache.log" target="_blank"
+                rel="noopener noreferrer">GitHub ↗</a>
             </article>
 
-            <article class="work-card">
+            <article class="project-row">
+              <span class="project-tag">2026 · Live</span>
               <div>
-                <div class="work-top">
-                  <span>02 / CHAT EN TIEMPO REAL Y OVERLAYS</span>
-                  <span class="work-badge">PUBLICADO</span>
-                </div>
-                <h3 class="work-title">Herramientas de Stream y Chat</h3>
-                <p class="work-desc">
-                  Puentes interactivos de chat en Twitch, bots de minijuegos de pesca y paneles de estadísticas en vivo diseñados para baja latencia y comunidad.
+                <h2 class="project-name">carlossinhache.lol</h2>
+                <p class="project-desc">
+                  Servidor compañero para chat de Twitch y endpoint público de reproducción en vivo conectado a Sonora
+                  por D-Bus MPRIS.
                 </p>
               </div>
-              <div class="work-telemetry">
-                <span>68h · 129k teclas · 3.1 km de mouse</span>
-                <span>VER REPO →</span>
-              </div>
+              <a class="project-link" href="https://carlossinhache.lol" target="_blank" rel="noopener noreferrer">Abrir
+                ↗</a>
             </article>
 
-            <article class="work-card">
+            <article class="project-row">
+              <span class="project-tag">2026 · Linux</span>
               <div>
-                <div class="work-top">
-                  <span>03 / UTILIDADES</span>
-                  <span class="work-badge">CÓDIGO ABIERTO</span>
-                </div>
-                <h3 class="work-title">Link Purifier</h3>
-                <p class="work-desc">
-                  Limpiador silencioso de URLs para KDE que elimina parámetros de rastreo y redirecciones automáticamente antes de pegar o compartir.
+                <h2 class="project-name">Link Purifier</h2>
+                <p class="project-desc">
+                  Servicio silencioso para KDE Klipper que limpia parámetros de rastreo de enlaces copiados al
+                  portapapeles.
                 </p>
               </div>
-              <div class="work-telemetry">
-                <span>14h · 22,400 teclas · 0.6 km de mouse</span>
-                <span>ABRIR →</span>
-              </div>
-            </article>
-
-            <article class="work-card">
-              <div>
-                <div class="work-top">
-                  <span>04 / SISTEMA DE DISEÑO</span>
-                  <span class="work-badge">EXPERIMENTO</span>
-                </div>
-                <h3 class="work-title">Motor de Paletas desde Sprites</h3>
-                <p class="work-desc">
-                  Extrae paletas dominantes de pixel art animado y las convierte en sistemas de alto contraste papel/tinta con cuadrículas punteadas.
-                </p>
-              </div>
-              <div class="work-telemetry">
-                <span>19h · 36,800 teclas · 62 canciones en bucle</span>
-                <span>EXPLORAR →</span>
-              </div>
+              <span class="project-tag">Local / KDE</span>
             </article>
           </div>
         </section>
@@ -1901,259 +1246,93 @@
     </main>
 
     <footer class="site-footer">
-      <span>csinhache.log · Blog / Logger / Portafolio</span>
+      <span>csinhache.log</span>
     </footer>
   </div>
 
   <script>
-    /* =====================================================================
-       0. DARK / LIGHT THEME TOGGLE (Persisted via localStorage across / & /blog/)
-       ===================================================================== */
+    /* 0. THEME TOGGLE */
     const themeToggleBtn = document.getElementById("themeToggle");
-
     function applyTheme(mode) {
       const next = mode === "dark" ? "dark" : "light";
       document.documentElement.setAttribute("data-theme", next);
-      try { localStorage.setItem("csinhache_theme", next); } catch (_) {}
+      try { localStorage.setItem("csinhache_theme", next); } catch (_) { }
       if (themeToggleBtn) {
-        themeToggleBtn.textContent = next === "dark" ? "☀ CLARO" : "◐ OSCURO";
+        themeToggleBtn.textContent = next === "dark" ? "☀ LIGHT MODE" : "◐ DARK MODE";
         themeToggleBtn.setAttribute("aria-pressed", String(next === "dark"));
       }
     }
-
     if (themeToggleBtn) {
-      const initMode = document.documentElement.getAttribute("data-theme") || "light";
-      applyTheme(initMode);
+      applyTheme(document.documentElement.getAttribute("data-theme") || "light");
       themeToggleBtn.addEventListener("click", () => {
         const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
         applyTheme(cur === "dark" ? "light" : "dark");
       });
     }
 
-    /* =====================================================================
-       1. TOP NAVIGATION (Logger [default] | Portfolio — Blog lives at ./blog/)
-       ===================================================================== */
+    /* 1. NAVIGATION */
     const VIEWS = ["logger", "portfolio"];
-    let activeView = "logger";
-
     function switchView(viewName) {
       if (!VIEWS.includes(viewName)) viewName = "logger";
-      activeView = viewName;
-
       VIEWS.forEach(v => {
         const panel = document.getElementById(`view-${v}`);
         if (panel) panel.classList.toggle("active", v === viewName);
       });
-
       document.querySelectorAll(".menu-btn[data-view]").forEach(btn => {
         btn.setAttribute("aria-current", btn.dataset.view === viewName ? "page" : "false");
       });
-
-      if (viewName === "logger") {
-        requestAnimationFrame(resizeCanvas);
-      }
+      if (viewName === "logger") requestAnimationFrame(resizeCanvas);
     }
 
     document.querySelectorAll(".menu-btn[data-view]").forEach(btn => {
       btn.addEventListener("click", () => {
         switchView(btn.dataset.view);
-        if (btn.dataset.view === "portfolio") {
-          history.replaceState(null, "", "#portfolio");
-        } else {
-          history.replaceState(null, "", window.location.pathname);
-        }
+        history.replaceState(null, "", btn.dataset.view === "portfolio" ? "#portfolio" : window.location.pathname);
       });
     });
+    if (window.location.hash === "#portfolio") switchView("portfolio");
 
-    document.querySelectorAll("[data-jump]").forEach(btn => {
-      btn.addEventListener("click", () => switchView(btn.dataset.jump));
-    });
-
-    if (window.location.hash === "#portfolio") {
-      switchView("portfolio");
+    /* HELPERS */
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      })[ch]);
     }
 
-    /* =====================================================================
-       2. EXTRACTED GIF PALETTE SPECIMEN (9 exact colors from the 3 GIFs)
-       ===================================================================== */
-    const GIF_SWATCHES = [
-      { hex: "#751CB4", name: "Tinta real" },
-      { hex: "#B339EC", name: "Orquídea" },
-      { hex: "#635080", name: "Amatista" },
-      { hex: "#453B73", name: "Índigo" },
-      { hex: "#322947", name: "Nocturno" },
-      { hex: "#1E162F", name: "Obsidiana" },
-      { hex: "#958DEC", name: "Pervinca" },
-      { hex: "#CAC7ED", name: "Lavanda" },
-      { hex: "#FFB570", name: "Dorado" }
-    ];
-
-    document.getElementById("specimenGrid").innerHTML = GIF_SWATCHES.map(s => `
-      <div class="specimen-card">
-        <div class="specimen-chip" style="background:${s.hex};"></div>
-        <div class="specimen-hex">${s.hex}</div>
-        <div class="specimen-name">${s.name}</div>
-      </div>
-    `).join("");
-
-    /* =====================================================================
-       3. TELEMETRÍA CURIOSA Y PESTAÑAS DE PERIODO
-       ===================================================================== */
-    const TELEMETRY_DATA = {
-      today: {
-        heading: "RITMO 24 HORAS · HOY",
-        total: "TOTAL 11h 13m",
-        musicTitle: "Sincronizando…",
-        musicMeta: "En vivo desde Sonora y ListenBrainz",
-        gameTitle: "Sin juegos registrados hoy",
-        gameMeta: "Esperando actividad de escritorio",
-        hours: [
-          [10,25,15,5],[0,15,10,5],[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0],
-          [0,0,0,0],[0,0,10,5],[25,0,20,10],[55,0,15,10],[70,0,10,8],[65,0,10,12],
-          [20,0,15,40],[45,0,20,15],[75,0,10,8],[80,0,10,5],[50,0,15,20],[35,10,15,15],
-          [15,0,20,35],[25,20,15,10],[40,30,15,8],[20,55,10,5],[15,45,15,10],[30,15,20,10]
-        ],
-        quirks: [
-          { k: "Ratio de retroceso (Backspace)", v: "11.4%", n: "moderadamente indeciso" },
-          { k: "Distancia de la rueda (scroll)", v: "18.3 m", n: "aprox. 6 pisos de edificio" },
-          { k: "Clics (Izq / Der / Medio)", v: "3,412 / 289 / 94", n: "clic medio casi exclusivo para cerrar pestañas" },
-          { k: "Racha más larga inactivo", v: "38 min", n: "almuerzo o pensando en voz baja" },
-          { k: "Proporción juegos / código", v: "1 : 2.7", n: "equilibrio razonable" }
-        ]
-      },
-      week: {
-        heading: "RITMO SEMANAL · 7 DÍAS",
-        total: "TOTAL 74h 40m",
-        musicTitle: "Sincronizando…",
-        musicMeta: "ListenBrainz (csinhache)",
-        gameTitle: "Sin juegos registrados",
-        gameMeta: "Últimos 7 días",
-        hours: [
-          [18,30,15,8],[10,20,12,5],[0,5,5,2],[0,0,0,0],[0,0,0,0],[0,0,0,0],
-          [0,0,0,0],[5,0,15,8],[30,0,20,12],[62,0,15,10],[74,0,12,8],[68,0,10,14],
-          [28,0,15,35],[52,0,18,14],[78,0,12,6],[76,0,14,8],[60,0,15,16],[42,12,18,14],
-          [22,10,22,28],[30,24,18,12],[45,28,16,8],[28,48,14,8],[22,42,16,10],[35,20,18,10]
-        ],
-        quirks: [
-          { k: "Recorrido del mouse (7 días)", v: "9.84 km", n: "casi una carrera de 10K con la muñeca" },
-          { k: "Palabras escritas (7 días)", v: "34,120", n: "media novela corta" },
-          { k: "Tiempo total inactivo / AFK", v: "17h 52m", n: "el salvapantallas se ganó el sueldo" },
-          { k: "Distancia de la rueda (scroll)", v: "132.4 m", n: "más alto que la Gran Pirámide" }
-        ]
-      },
-      all: {
-        heading: "RITMO HISTÓRICO · TODO EL TIEMPO",
-        total: "TOTAL 2,840h",
-        musicTitle: "Sincronizando…",
-        musicMeta: "ListenBrainz (csinhache)",
-        gameTitle: "Historial acumulado",
-        gameMeta: "ActivityWatch local",
-        hours: [
-          [24,32,14,8],[14,22,10,6],[4,10,6,2],[0,0,0,0],[0,0,0,0],[0,0,0,0],
-          [0,0,0,0],[8,0,12,6],[34,0,18,10],[60,0,15,10],[72,0,12,8],[66,0,12,14],
-          [32,0,14,32],[56,0,16,12],[74,0,12,8],[78,0,12,8],[64,0,14,14],[46,14,16,12],
-          [28,16,18,22],[34,26,16,10],[48,30,14,8],[36,44,14,8],[30,40,16,8],[38,24,18,8]
-        ],
-        quirks: [
-          { k: "Distancia histórica del cursor", v: "418.6 km", n: "acumulado en escritorio" },
-          { k: "Palabras totales escritas", v: "1,942,800", n: "estimado por pulsaciones" },
-          { k: "Clics totales", v: "1,482,910", n: "izquierdo, derecho y medio" },
-          { k: "Tiempo total inactivo", v: "612 horas", n: "pensar también cuenta" }
-        ]
-      }
-    };
-
-    function renderTelemetry(rangeKey) {
-      const d = TELEMETRY_DATA[rangeKey];
-      document.getElementById("chartHeading").textContent = d.heading;
-      document.getElementById("chartTotal").textContent = d.total;
-      if (liveMusicState.nowTrack) {
-        renderNowPlaying(liveMusicState.nowTrack);
-      } else {
-        document.getElementById("mediaMusicTitle").textContent = d.musicTitle;
-        document.getElementById("mediaMusicMeta").textContent = d.musicMeta;
-      }
-      document.getElementById("mediaGameTitle").textContent = d.gameTitle;
-      document.getElementById("mediaGameMeta").textContent = d.gameMeta;
-
-      document.getElementById("rhythmChart").innerHTML = d.hours.map(([code, game, music, idle], hr) => {
-        const label = `${String(hr).padStart(2, "0")}:00`;
-        return `
-          <div class="rhythm-col" title="${label} — Código ${code}%, Juegos ${game}%, Música ${music}%, Inactivo ${idle}%">
-            ${code ? `<div class="rhythm-seg seg-code" style="height:${code}%"></div>` : ""}
-            ${game ? `<div class="rhythm-seg seg-game" style="height:${game}%"></div>` : ""}
-            ${music ? `<div class="rhythm-seg seg-music" style="height:${music}%"></div>` : ""}
-            ${idle ? `<div class="rhythm-seg seg-idle" style="height:${idle}%"></div>` : ""}
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("quirkLedger").innerHTML = d.quirks.map(q => `
-        <div class="ledger-row">
-          <span class="ledger-key">${q.k}</span>
-          <span class="ledger-val">${q.v}</span>
-          <span class="ledger-note">${q.n}</span>
-        </div>
-      `).join("");
-
-      document.querySelectorAll(".range-tab").forEach(btn => {
-        btn.setAttribute("aria-pressed", String(btn.dataset.range === rangeKey));
-      });
+    function fmtDuration(sec) {
+      sec = Math.max(0, Math.round(sec || 0));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
+      return `${m}m`;
     }
 
-    /* =====================================================================
-       5. MY DESKTOP MOUSE TRAIL VISUALIZER (Real evdev path from stats.json)
-       ===================================================================== */
+    function fmtMeters(m) {
+      m = Number(m || 0);
+      if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
+      return `${m.toFixed(1)} m`;
+    }
+
+    function timeAgo(unixSec) {
+      if (!unixSec) return "";
+      const diff = Math.max(0, Math.floor(Date.now() / 1000) - unixSec);
+      if (diff < 60) return `hace ${diff}s`;
+      if (diff < 3600) return `hace ${Math.floor(diff / 60)}m`;
+      if (diff < 86400) return `hace ${Math.floor(diff / 3600)}h`;
+      return `hace ${Math.floor(diff / 86400)}d`;
+    }
+
+    /* 2. DESKTOP MOUSE TRAIL CANVAS */
     const canvas = document.getElementById("cursorCanvas");
     const wrap = document.getElementById("canvasWrap");
     const ctx = canvas.getContext("2d");
     const readoutEl = document.getElementById("liveOdometer");
+    const btnPause = document.getElementById("btnPause");
 
-    // Normalized [x, y, isClick] points from Carlos's real desktop evdev watcher
     let desktopTrail = [];
-    let isRealTrail = false;
     let playIndex = 0;
     let paused = false;
     let lastTickMs = 0;
-
-    function buildFallbackTrail() {
-      const pts = [];
-      const steps = 48;
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const x = 0.08 + t * 0.84 + Math.sin(t * Math.PI * 3.5) * 0.035;
-        const y = 0.52 + Math.cos(t * Math.PI * 2.8) * 0.28 + Math.sin(t * Math.PI * 6) * 0.04;
-        const click = (i === 12 || i === 27 || i === 41) ? 1 : 0;
-        pts.push([Math.min(0.96, Math.max(0.04, x)), Math.min(0.9, Math.max(0.1, y)), click]);
-      }
-      return pts;
-    }
-
-    desktopTrail = buildFallbackTrail();
-    playIndex = desktopTrail.length;
-
-    function updateDesktopTrail(aw) {
-      if (!aw) return;
-      const t = aw.today || {};
-
-      if (readoutEl) {
-        readoutEl.textContent = `${fmtMeters(t.cursor_meters || 0)} · ${(t.clicks_total || 0).toLocaleString()} clics`;
-      }
-
-      if (Array.isArray(aw.mouse_trail) && aw.mouse_trail.length >= 2) {
-        const prevLen = desktopTrail.length;
-        const prevLast = prevLen ? desktopTrail[prevLen - 1] : null;
-        const nextLast = aw.mouse_trail[aw.mouse_trail.length - 1];
-        const changed = !isRealTrail || !prevLast || prevLast[0] !== nextLast[0] || prevLast[1] !== nextLast[1] || aw.mouse_trail.length !== prevLen;
-        desktopTrail = aw.mouse_trail;
-        isRealTrail = true;
-        if (changed) {
-          playIndex = Math.min(desktopTrail.length, Math.max(2, playIndex));
-          if (playIndex >= desktopTrail.length) playIndex = 2;
-        }
-      }
-      drawCanvas();
-    }
 
     function resizeCanvas() {
       const rect = wrap.getBoundingClientRect();
@@ -2173,24 +1352,16 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // Architectural dual-monitor grid (center divider marks Monitor 1 | Monitor 2)
-      ctx.strokeStyle = "rgba(149, 141, 236, 0.14)";
+      ctx.strokeStyle = "rgba(149, 141, 236, 0.13)";
       ctx.lineWidth = 1;
       const step = 28;
       ctx.beginPath();
-      for (let x = step; x < w; x += step) {
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-      }
-      for (let y = step; y < h; y += step) {
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-      }
+      for (let x = step; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let y = step; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
       ctx.stroke();
 
-      // Subtle dual-monitor center seam
       ctx.save();
-      ctx.strokeStyle = "rgba(202, 199, 237, 0.25)";
+      ctx.strokeStyle = "rgba(202, 199, 237, 0.24)";
       ctx.setLineDash([3, 4]);
       ctx.beginPath();
       ctx.moveTo(w / 2, 0);
@@ -2198,14 +1369,14 @@
       ctx.stroke();
       ctx.restore();
 
-      const visibleCount = Math.max(1, Math.min(desktopTrail.length, playIndex));
+      const visibleCount = Math.min(desktopTrail.length, playIndex);
       if (visibleCount > 1) {
         for (let i = 1; i < visibleCount; i++) {
           const prev = desktopTrail[i - 1];
           const curr = desktopTrail[i];
-          const ageAlpha = 0.25 + 0.75 * (i / visibleCount);
-          ctx.strokeStyle = `rgba(202, 199, 237, ${ageAlpha.toFixed(2)})`;
-          ctx.lineWidth = i > visibleCount - 12 ? 2.1 : 1.5;
+          const alpha = 0.22 + 0.78 * (i / visibleCount);
+          ctx.strokeStyle = `rgba(202, 199, 237, ${alpha.toFixed(2)})`;
+          ctx.lineWidth = i > visibleCount - 12 ? 2.1 : 1.45;
           ctx.beginPath();
           ctx.moveTo(prev[0] * w, prev[1] * h);
           ctx.lineTo(curr[0] * w, curr[1] * h);
@@ -2213,21 +1384,19 @@
         }
       }
 
-      // Click markers along visible trail
       for (let i = 0; i < visibleCount; i++) {
         const pt = desktopTrail[i];
         if (pt[2] === 1) {
           const cx = pt[0] * w;
           const cy = pt[1] * h;
           ctx.strokeStyle = "#B339EC";
-          ctx.lineWidth = 1.6;
-          ctx.strokeRect(cx - 6, cy - 6, 12, 12);
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(cx - 5, cy - 5, 10, 10);
           ctx.fillStyle = "#FFB570";
           ctx.fillRect(cx - 2, cy - 2, 4, 4);
         }
       }
 
-      // Active cursor head
       const head = desktopTrail[visibleCount - 1];
       if (head) {
         const hx = head[0] * w;
@@ -2241,7 +1410,7 @@
     }
 
     function animateTrail(now) {
-      if (!paused && desktopTrail.length > 1 && now - lastTickMs >= 75) {
+      if (!paused && desktopTrail.length > 1 && now - lastTickMs >= 70) {
         lastTickMs = now;
         if (playIndex < desktopTrail.length) {
           playIndex += 1;
@@ -2258,196 +1427,218 @@
       drawCanvas();
     });
 
-    const btnPause = document.getElementById("btnPause");
     btnPause.addEventListener("click", () => {
       paused = !paused;
       btnPause.textContent = paused ? "Reanudar" : "Pausa";
     });
 
-    let uptimeSec = 6 * 3600 + 14 * 60 + 22;
-    setInterval(() => {
-      uptimeSec += 1;
-      const hh = String(Math.floor(uptimeSec / 3600)).padStart(2, "0");
-      const mm = String(Math.floor((uptimeSec % 3600) / 60)).padStart(2, "0");
-      const ss = String(uptimeSec % 60).padStart(2, "0");
-      document.getElementById("uptimeReadout").textContent = `${hh}:${mm}:${ss}`;
-    }, 1000);
-
     requestAnimationFrame(animateTrail);
 
-    /* =====================================================================
-       6. LIVE MUSIC INTEGRATION: SONORA (carlossinhache.lol) + LISTENBRAINZ (csinhache)
-       ===================================================================== */
+    /* 3. REAL ACTIVITYWATCH STATS (./stats.json) */
+    let awData = null;
+    let activeRangeKey = "today";
+
+    function renderActivityRange(rk) {
+      activeRangeKey = rk;
+      document.querySelectorAll(".range-tab").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.range === rk));
+      });
+
+      const labels = { today: "Actividad · Hoy", week: "Actividad · 7 días", all: "Actividad · Todo" };
+      document.getElementById("chartHeading").textContent = labels[rk] || "Actividad";
+
+      const src = awData && awData[rk];
+      const chartEl = document.getElementById("rhythmChart");
+      const ledgerEl = document.getElementById("quirkLedger");
+      const catEl = document.getElementById("catLine");
+
+      if (!src) {
+        chartEl.innerHTML = Array.from({ length: 24 }, () => `<div class="rhythm-col"></div>`).join("");
+        ledgerEl.innerHTML = `<div class="ledger-row"><span class="ledger-key">Estado</span><span class="ledger-val">Sin datos aún</span></div>`;
+        return;
+      }
+
+      const hours = Array.isArray(src.hours_24) && src.hours_24.length === 24 ? src.hours_24 : Array.from({ length: 24 }, () => [0, 0, 0, 0]);
+      chartEl.innerHTML = hours.map(([code, game, media, idle], hr) => {
+        const hh = `${String(hr).padStart(2, "0")}:00`;
+        return `
+          <div class="rhythm-col" title="${hh} · Código ${code}% · Juegos ${game}% · Media ${media}% · AFK ${idle}%">
+            ${code ? `<div class="rhythm-seg seg-code" style="height:${code}%"></div>` : ""}
+            ${game ? `<div class="rhythm-seg seg-game" style="height:${game}%"></div>` : ""}
+            ${media ? `<div class="rhythm-seg seg-music" style="height:${media}%"></div>` : ""}
+            ${idle ? `<div class="rhythm-seg seg-idle" style="height:${idle}%"></div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const c = src.categories_seconds || {};
+      catEl.textContent = `Código ${fmtDuration(c.coding)} · Juegos ${fmtDuration(c.gaming)} · Navegador ${fmtDuration(c.browsing)} · Media ${fmtDuration(c.media)}`;
+
+      const genTs = awData.generated_at ? Math.floor(new Date(awData.generated_at).getTime() / 1000) : null;
+      const rows = [
+        ["Clics (I / D / M)", `${(src.clicks_left || 0).toLocaleString()} / ${(src.clicks_right || 0).toLocaleString()} / ${(src.clicks_middle || 0).toLocaleString()}`],
+        ["Rueda (scroll)", fmtMeters(src.scroll_meters)],
+        ["Teclas / Borrar", `${(src.keystrokes || 0).toLocaleString()} / ${(src.backspaces || 0).toLocaleString()} (${src.backspace_ratio_pct || 0}%)`],
+        ["Mayor pausa AFK", fmtDuration(src.longest_idle_seconds)],
+        ["Tiempo inactivo", fmtDuration(src.idle_seconds)],
+        ["Última sincr.", genTs ? timeAgo(genTs) : "—"]
+      ];
+      ledgerEl.innerHTML = rows.map(([k, v]) => `
+        <div class="ledger-row">
+          <span class="ledger-key">${k}</span>
+          <span class="ledger-val">${v}</span>
+        </div>
+      `).join("");
+    }
+
+    function applyActivityWatchStats(aw) {
+      if (!aw || !aw.today) return;
+      awData = aw;
+      const t = aw.today;
+
+      // Real presence in top strip
+      const dot = document.getElementById("stripDot");
+      const statusEl = document.getElementById("stripStatus");
+      const rn = aw.right_now || {};
+      const isAfk = rn.status === "afk" || rn.status === "offline";
+      dot.classList.toggle("afk", isAfk);
+      if (rn.status === "online") {
+        statusEl.innerHTML = `<strong class="accent-gold">EN LÍNEA</strong> · <span class="accent-lav">${escapeHtml(rn.app_label || "Escritorio")}</span>`;
+      } else if (rn.status === "afk") {
+        statusEl.innerHTML = `<strong class="muted-strip">AFK</strong> · <span class="accent-lav">Inactivo</span>`;
+      } else {
+        statusEl.innerHTML = `<strong class="muted-strip">DESCONECTADO</strong>`;
+      }
+
+      // Real Linux uptime in top strip
+      if (typeof aw.system_uptime_seconds === "number" && aw.system_uptime_seconds > 0) {
+        document.getElementById("stripUptime").textContent = `PC ${fmtDuration(aw.system_uptime_seconds)}`;
+      }
+
+      // Mouse trail + readout
+      readoutEl.textContent = `${fmtMeters(t.cursor_meters)} · ${(t.clicks_total || 0).toLocaleString()} clics`;
+      if (Array.isArray(aw.mouse_trail) && aw.mouse_trail.length >= 2) {
+        const prevLast = desktopTrail[desktopTrail.length - 1];
+        const nextLast = aw.mouse_trail[aw.mouse_trail.length - 1];
+        const changed = !prevLast || prevLast[0] !== nextLast[0] || prevLast[1] !== nextLast[1] || aw.mouse_trail.length !== desktopTrail.length;
+        desktopTrail = aw.mouse_trail;
+        if (changed) playIndex = Math.max(2, desktopTrail.length > 20 ? desktopTrail.length - 20 : 2);
+        drawCanvas();
+      }
+
+      // Daily raw numbers strip
+      const totalToday = (t.active_seconds || 0) + (t.idle_seconds || 0);
+      const afkPct = totalToday > 0 ? ((t.idle_seconds / totalToday) * 100).toFixed(0) : "0";
+      document.getElementById("kpiMouseVal").textContent = fmtMeters(t.cursor_meters);
+      document.getElementById("kpiMouseSub").textContent = `${(t.clicks_total || 0).toLocaleString()} clics · ${fmtMeters(t.scroll_meters)} scroll`;
+
+      document.getElementById("kpiWordsVal").textContent = `${(t.words_est || 0).toLocaleString()} palabras`;
+      document.getElementById("kpiWordsSub").textContent = `${(t.keystrokes || 0).toLocaleString()} teclas · ${t.backspace_ratio_pct || 0}% borrado`;
+
+      document.getElementById("kpiActiveVal").textContent = fmtDuration(t.active_seconds);
+      document.getElementById("kpiActiveSub").textContent = `${fmtDuration(t.idle_seconds)} AFK (${afkPct}%)`;
+
+      renderActivityRange(activeRangeKey);
+    }
+
+    async function fetchActivityWatchStats() {
+      try {
+        const res = await fetch("./stats.json", { cache: "no-store" });
+        if (res.ok) applyActivityWatchStats(await res.json());
+      } catch (_) { }
+    }
+
+    document.querySelectorAll(".range-tab").forEach(btn => {
+      btn.addEventListener("click", () => renderActivityRange(btn.dataset.range));
+    });
+
+    /* 4. LIVE MUSIC (SONORA + LISTENBRAINZ) */
     const LB_USER = "csinhache";
     const SONORA_API = "https://carlossinhache.lol/api/now-playing/csinhache";
     const LB_API = "https://api.listenbrainz.org/1";
 
-    // Instant initial snapshot from csinhache (auto-refreshes live from APIs on load)
-    const INITIAL_MUSIC_SNAPSHOT = {
-      nowTrack: {
-        title: "Mother Nature's Bitch",
-        artist: "Okay Kaya",
-        album: "Watch This Liquid Pour Itself",
-        url: "https://music.youtube.com/watch?v=qx5BvjMdyOI",
-        artUrl: "https://i.ytimg.com/vi/qx5BvjMdyOI/mqdefault.jpg",
-        isPlaying: true
-      },
-      scrobbleCount: 114336,
-      artistsByRange: {
-        month: [
-          { artist_name: "Blood Orange", listen_count: 122 },
-          { artist_name: "Gorillaz", listen_count: 74 },
-          { artist_name: "BROCKHAMPTON", listen_count: 45 },
-          { artist_name: "millkzy", listen_count: 41 },
-          { artist_name: "Radiohead", listen_count: 29 }
-        ],
-        week: [
-          { artist_name: "Adrianne Lenker", listen_count: 14 },
-          { artist_name: "88rising", listen_count: 8 },
-          { artist_name: "NIKI", listen_count: 6 },
-          { artist_name: "Phum Viphurit", listen_count: 4 },
-          { artist_name: "Jungle", listen_count: 4 }
-        ]
-      },
-      listens: [
-        { listened_at: 1797830210, track_metadata: { track_name: "Mother Nature's Bitch", artist_name: "Okay Kaya", release_name: "Watch This Liquid Pour Itself", additional_info: { origin_url: "https://music.youtube.com/watch?v=qx5BvjMdyOI", media_player: "Sonora" } } },
-        { listened_at: 1797830076, track_metadata: { track_name: "lust", artist_name: "defyer", release_name: "lust", additional_info: { origin_url: "https://music.youtube.com/watch?v=ByWlTARiikg", media_player: "Sonora" } } },
-        { listened_at: 1796683776, track_metadata: { track_name: "Casio", artist_name: "Jungle", release_name: "For Ever", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } },
-        { listened_at: 1796633478, track_metadata: { track_name: "Run to the Sun", artist_name: "N*E*R*D", release_name: "In Search Of...", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } },
-        { listened_at: 1796632789, track_metadata: { track_name: "Vivid Light", artist_name: "Blood Orange", release_name: "Essex Honey", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } },
-        { listened_at: 1796632527, track_metadata: { track_name: "Somewhere in Between", artist_name: "Blood Orange", release_name: "Essex Honey", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } },
-        { listened_at: 1796632323, track_metadata: { track_name: "Make Something Up", artist_name: "James Blake", release_name: "Trying Times", additional_info: { submission_client: "ListenBrainz lastfm importer v2" } } }
-      ]
+    const musicState = {
+      nowTrack: null,
+      artistsByRange: { month: [], week: [] },
+      activeRange: "month"
     };
-
-    let liveMusicState = {
-      nowTrack: INITIAL_MUSIC_SNAPSHOT.nowTrack,
-      scrobbleCount: INITIAL_MUSIC_SNAPSHOT.scrobbleCount,
-      artistsByRange: {
-        month: INITIAL_MUSIC_SNAPSHOT.artistsByRange.month,
-        week: INITIAL_MUSIC_SNAPSHOT.artistsByRange.week
-      },
-      activeArtistRange: "month"
-    };
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, ch => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-      })[ch]);
-    }
-
-    function timeAgo(unixSec) {
-      if (!unixSec) return "";
-      const diff = Math.max(0, Math.floor(Date.now() / 1000) - unixSec);
-      if (diff < 60) return `hace ${diff}s`;
-      if (diff < 3600) return `hace ${Math.floor(diff / 60)}m`;
-      if (diff < 86400) return `hace ${Math.floor(diff / 3600)}h`;
-      return `hace ${Math.floor(diff / 86400)}d`;
-    }
 
     function renderNowPlaying(track) {
       const badgeEl = document.getElementById("nowBadge");
       const titleEl = document.getElementById("nowTitle");
       const artistEl = document.getElementById("nowArtist");
       const artEl = document.getElementById("nowArt");
-      const stripEl = document.getElementById("stripLiveText");
-      const kpiFunEl = document.getElementById("kpiNowFun");
-      const mediaTitleEl = document.getElementById("mediaMusicTitle");
-      const mediaMetaEl = document.getElementById("mediaMusicMeta");
 
       if (!track) {
         badgeEl.className = "now-badge idle";
-        badgeEl.textContent = "○ SIN REPRODUCIR";
-        titleEl.textContent = "Silencio por ahora";
-        artistEl.textContent = "ListenBrainz: csinhache";
+        badgeEl.textContent = "SIN REPRODUCIR";
+        titleEl.textContent = "Silencio";
+        artistEl.textContent = "csinhache";
         return;
       }
 
       const playing = Boolean(track.isPlaying);
       badgeEl.className = playing ? "now-badge" : "now-badge idle";
-      badgeEl.textContent = playing ? "● SONANDO AHORA · SONORA" : "○ ÚLTIMA CANCIÓN · SONORA";
+      badgeEl.textContent = playing ? "SONANDO" : "ÚLTIMA";
 
       const safeTitle = escapeHtml(track.title);
-      const safeArtist = escapeHtml(track.artist);
-      const safeAlbum = escapeHtml(track.album || "");
       const safeUrl = track.url && /^https?:\/\//.test(track.url) ? track.url : "";
-
       titleEl.innerHTML = safeUrl
         ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
         : safeTitle;
-      artistEl.textContent = safeAlbum && safeAlbum.toLowerCase() !== (track.title || "").toLowerCase()
-        ? `${track.artist} — ${track.album}`
+      artistEl.textContent = track.album && track.album.toLowerCase() !== (track.title || "").toLowerCase()
+        ? `${track.artist} · ${track.album}`
         : track.artist;
 
       if (track.artUrl) {
         artEl.src = track.artUrl;
         artEl.style.display = "block";
       }
-
-      const labelWord = playing ? "ESCUCHANDO" : "ÚLTIMA CANCIÓN";
-      stripEl.innerHTML = `<strong class="accent-gold">${labelWord}</strong> · <span class="accent-lav">${safeArtist} — ${safeTitle}</span>`;
-      kpiFunEl.textContent = `${playing ? "Sonando ahora" : "Última canción"}: ${track.artist} — ${track.title}`;
-
-      if (mediaTitleEl) mediaTitleEl.textContent = `${track.artist} — ${track.title}`;
-      if (mediaMetaEl) {
-        mediaMetaEl.textContent = `${playing ? "En vivo desde Sonora" : "Última en Sonora"} · ${liveMusicState.scrobbleCount.toLocaleString()} escuchas en ListenBrainz`;
-      }
     }
 
-    function renderTopArtists(rangeKey) {
-      liveMusicState.activeArtistRange = rangeKey;
+    function renderTopArtists(rk) {
+      musicState.activeRange = rk;
       document.querySelectorAll("[data-lb-range]").forEach(btn => {
-        btn.setAttribute("aria-pressed", String(btn.dataset.lbRange === rangeKey));
+        btn.setAttribute("aria-pressed", String(btn.dataset.lbRange === rk));
       });
-
-      const listEl = document.getElementById("topArtistsList");
-      const artists = liveMusicState.artistsByRange[rangeKey];
-      if (!artists || !artists.length) {
-        listEl.innerHTML = `<div class="mono" style="font-size:11px;color:var(--amethyst);">Aún no hay estadísticas para este periodo.</div>`;
+      const el = document.getElementById("topArtistsList");
+      const list = musicState.artistsByRange[rk] || [];
+      if (!list.length) {
+        el.innerHTML = `<div class="mono" style="font-size:11px;color:var(--amethyst);">Sin datos en este periodo.</div>`;
         return;
       }
-
-      const maxCount = Math.max(...artists.map(a => a.listen_count || 1), 1);
-      listEl.innerHTML = artists.slice(0, 5).map(a => {
-        const pct = Math.max(8, Math.round(((a.listen_count || 0) / maxCount) * 100));
-        return `
-          <div class="artist-row">
-            <span class="artist-name">${escapeHtml(a.artist_name)}</span>
-            <span class="artist-count">${(a.listen_count || 0).toLocaleString()} repr.</span>
-            <div class="artist-track"><div class="artist-fill" style="width:${pct}%"></div></div>
-          </div>
-        `;
-      }).join("");
+      const max = Math.max(...list.map(a => a.listen_count || 1), 1);
+      el.innerHTML = list.slice(0, 5).map(a => `
+        <div class="artist-row">
+          <span class="artist-name">${escapeHtml(a.artist_name)}</span>
+          <span class="artist-count">${(a.listen_count || 0).toLocaleString()}</span>
+          <div class="artist-track"><div class="artist-fill" style="width:${Math.max(6, Math.round(((a.listen_count || 0) / max) * 100))}%"></div></div>
+        </div>
+      `).join("");
     }
 
     function renderRecentListens(listens) {
-      const container = document.getElementById("recentListensList");
+      const el = document.getElementById("recentListensList");
       if (!listens || !listens.length) {
-        container.innerHTML = `<div class="history-row"><span class="history-track">Sin escuchas recientes.</span><span class="history-time">—</span></div>`;
+        el.innerHTML = `<div class="history-row"><span class="history-track">Sin scrobbles recientes.</span><span class="history-time">—</span></div>`;
         return;
       }
-
-      container.innerHTML = listens.slice(0, 7).map(item => {
-        const meta = item.track_metadata || {};
-        const info = meta.additional_info || {};
-        const title = meta.track_name || "Sin título";
-        const artist = meta.artist_name || "Artista desconocido";
-        const release = meta.release_name || "";
+      el.innerHTML = listens.slice(0, 7).map(item => {
+        const m = item.track_metadata || {};
+        const info = m.additional_info || {};
+        const title = m.track_name || "Sin título";
+        const artist = m.artist_name || "Desconocido";
+        const rel = m.release_name || "";
         const url = info.origin_url || (info.youtube_id ? `https://music.youtube.com/watch?v=${info.youtube_id}` : "");
-        const client = info.media_player || info.submission_client || "ListenBrainz";
-        const safeTitle = escapeHtml(title);
         const titleHtml = url && /^https?:\/\//.test(url)
-          ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
-          : safeTitle;
-        const subParts = [artist];
-        if (release && release.toLowerCase() !== title.toLowerCase()) subParts.push(release);
-        subParts.push(client.includes("lastfm") ? "Importado de Last.fm" : client);
-
+          ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(title)}</a>`
+          : escapeHtml(title);
+        const sub = rel && rel.toLowerCase() !== title.toLowerCase() ? `${artist} · ${rel}` : artist;
         return `
           <div class="history-row">
             <span class="history-track">${titleHtml}</span>
             <span class="history-time">${timeAgo(item.listened_at)}</span>
-            <span class="history-meta">${escapeHtml(subParts.join(" · "))}</span>
+            <span class="history-meta">${escapeHtml(sub)}</span>
           </div>
         `;
       }).join("");
@@ -2459,14 +1650,13 @@
         if (res.ok) {
           const data = await res.json();
           if (data && data.track) {
-            liveMusicState.nowTrack = data.track;
+            musicState.nowTrack = data.track;
             renderNowPlaying(data.track);
             return;
           }
         }
-      } catch (_) {}
+      } catch (_) { }
 
-      // Fallback to ListenBrainz playing-now if Sonora API is unreachable
       try {
         const res = await fetch(`${LB_API}/user/${LB_USER}/playing-now`);
         if (res.ok) {
@@ -2475,7 +1665,7 @@
           if (first && first.track_metadata) {
             const m = first.track_metadata;
             const yt = m.additional_info?.youtube_id;
-            liveMusicState.nowTrack = {
+            musicState.nowTrack = {
               title: m.track_name,
               artist: m.artist_name,
               album: m.release_name || "",
@@ -2483,10 +1673,10 @@
               artUrl: yt ? `https://i.ytimg.com/vi/${yt}/mqdefault.jpg` : "",
               isPlaying: true
             };
-            renderNowPlaying(liveMusicState.nowTrack);
+            renderNowPlaying(musicState.nowTrack);
           }
         }
-      } catch (_) {}
+      } catch (_) { }
     }
 
     async function fetchListenBrainzData() {
@@ -2499,21 +1689,18 @@
         ]);
 
         if (countRes.ok) {
-          const cd = await countRes.json();
-          const count = cd?.payload?.count;
+          const count = (await countRes.json())?.payload?.count;
           if (typeof count === "number") {
-            liveMusicState.scrobbleCount = count;
-            const estHours = Math.round((count * 3.35) / 60);
+            const estH = Math.round((count * 3.35) / 60);
             document.getElementById("kpiScrobbles").textContent = count.toLocaleString();
-            document.getElementById("kpiScrobbleSub").textContent = `~${estHours.toLocaleString()}h est. · usuario: ${LB_USER}`;
+            document.getElementById("kpiScrobbleSub").textContent = `~${estH.toLocaleString()}h · ListenBrainz`;
           }
         }
 
         if (listensRes.ok) {
-          const ld = await listensRes.json();
-          const listens = ld?.payload?.listens || [];
+          const listens = (await listensRes.json())?.payload?.listens || [];
           renderRecentListens(listens);
-          if (!liveMusicState.nowTrack && listens[0]?.track_metadata) {
+          if (!musicState.nowTrack && listens[0]?.track_metadata) {
             const m = listens[0].track_metadata;
             const yt = m.additional_info?.youtube_id;
             renderNowPlaying({
@@ -2527,142 +1714,25 @@
           }
         }
 
-        if (monthRes.status === 200) {
-          const md = await monthRes.json();
-          liveMusicState.artistsByRange.month = md?.payload?.artists || [];
-        }
-        if (weekRes.status === 200) {
-          const wd = await weekRes.json();
-          liveMusicState.artistsByRange.week = wd?.payload?.artists || [];
-        }
-        renderTopArtists(liveMusicState.activeArtistRange);
-      } catch (_) {}
+        if (monthRes.status === 200) musicState.artistsByRange.month = (await monthRes.json())?.payload?.artists || [];
+        if (weekRes.status === 200) musicState.artistsByRange.week = (await weekRes.json())?.payload?.artists || [];
+        renderTopArtists(musicState.activeRange);
+      } catch (_) { }
     }
 
     document.querySelectorAll("[data-lb-range]").forEach(btn => {
       btn.addEventListener("click", () => renderTopArtists(btn.dataset.lbRange));
     });
 
-    /* =====================================================================
-       7. LIVE ACTIVITYWATCH INTEGRATION (./stats.json from aw_export_stats.py)
-       ===================================================================== */
-    let activeRangeKey = "today";
-
-    function fmtDuration(sec) {
-      sec = Math.max(0, Math.round(sec || 0));
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
-      return `${m}m`;
-    }
-
-    function fmtMeters(m) {
-      if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
-      return `${m.toFixed(1)} m`;
-    }
-
-    function applyActivityWatchStats(aw) {
-      if (!aw || !aw.today) return;
-      updateDesktopTrail(aw);
-      const t = aw.today;
-      const a = aw.all || t;
-      const hasInput = (a.keystrokes || 0) > 0 || (a.clicks_total || 0) > 0 || (a.cursor_meters || 0) > 0;
-      const hasTime = (a.active_seconds || 0) > 0 || (a.idle_seconds || 0) > 0;
-
-      // Update Right Now status tag if ActivityWatch has live status
-      if (aw.right_now && aw.right_now.status && aw.right_now.status !== "offline") {
-        const tag = aw.right_now.status === "afk" ? "AFK" : aw.right_now.app_label.toUpperCase();
-        const kpiAfkTag = document.getElementById("kpiAfkTag");
-        if (kpiAfkTag) kpiAfkTag.textContent = tag;
-      }
-
-      if (hasInput) {
-        document.getElementById("kpiMouseVal").textContent = fmtMeters(t.cursor_meters);
-        document.getElementById("kpiMouseUnit").textContent = t.cursor_meters >= 1000 ? "KM" : "M";
-        document.getElementById("kpiMouseSub").textContent = `${fmtMeters(a.cursor_meters)} total · ${t.clicks_total.toLocaleString()} clics hoy`;
-        document.getElementById("kpiMouseFun").textContent = `En vivo desde ActivityWatch evdev (${t.clicks_left}I / ${t.clicks_right}D / ${t.clicks_middle}M).`;
-
-        document.getElementById("kpiWordsVal").textContent = t.words_est.toLocaleString();
-        document.getElementById("kpiWordsSub").textContent = `${a.words_est.toLocaleString()} total · ${t.keystrokes.toLocaleString()} teclas hoy`;
-        document.getElementById("kpiWordsFun").textContent = `Ratio de retroceso: ${t.backspace_ratio_pct}% (${t.backspaces.toLocaleString()} borrados hoy).`;
-      }
-
-      if (hasTime) {
-        const totalToday = t.active_seconds + t.idle_seconds;
-        const afkPct = totalToday > 0 ? ((t.idle_seconds / totalToday) * 100).toFixed(1) : "0.0";
-        document.getElementById("kpiActiveVal").textContent = fmtDuration(t.active_seconds);
-        document.getElementById("kpiActiveSub").textContent = `${fmtDuration(t.idle_seconds)} inactivo (${afkPct}% AFK)`;
-        document.getElementById("kpiActiveFun").textContent = `Mayor pausa AFK hoy: ${fmtDuration(t.longest_idle_seconds)} · Ahora: ${aw.right_now?.app_label || "En línea"}.`;
-      }
-
-      if (!hasInput && !hasTime) return;
-
-      // Hydrate TELEMETRY_DATA ranges with live ActivityWatch numbers
-      ["today", "week", "all"].forEach(rk => {
-        const src = aw[rk];
-        if (!src) return;
-        const cats = src.categories_seconds || {};
-        const totalSec = src.active_seconds + src.idle_seconds;
-        const headingMap = {
-          today: "RITMO 24 HORAS · HOY (AW EN VIVO)",
-          week: "RITMO SEMANAL · 7 DÍAS (AW EN VIVO)",
-          all: "RITMO HISTÓRICO · TODO EL TIEMPO (AW EN VIVO)"
-        };
-        const codeS = cats.coding || 0;
-        const gameS = cats.gaming || 0;
-        const ratio = gameS > 0 ? `1 : ${(codeS / gameS).toFixed(1)}` : (codeS > 0 ? "100% código" : "0m registrados");
-
-        TELEMETRY_DATA[rk] = {
-          ...TELEMETRY_DATA[rk],
-          heading: headingMap[rk],
-          total: `TOTAL ${fmtDuration(totalSec)}`,
-          gameTitle: gameS > 0 ? `Juegos (${fmtDuration(gameS)})` : "Sin juegos registrados",
-          gameMeta: `Código ${fmtDuration(codeS)} · Navegador ${fmtDuration(cats.browsing || 0)}`,
-          hours: Array.isArray(src.hours_24) && src.hours_24.length === 24 ? src.hours_24 : TELEMETRY_DATA[rk].hours,
-          quirks: [
-            { k: "Distancia del cursor", v: fmtMeters(src.cursor_meters), n: "Recorrido euclidiano evdev en dos monitores 1080p" },
-            { k: "Palabras escritas (est.)", v: src.words_est.toLocaleString(), n: `${src.keystrokes.toLocaleString()} pulsaciones (solo conteos, sin registrar texto)` },
-            { k: "Ratio de retroceso (Backspace)", v: `${src.backspace_ratio_pct}%`, n: `${src.backspaces.toLocaleString()} borrados registrados` },
-            { k: "Clics (Izq / Der / Medio)", v: `${src.clicks_left.toLocaleString()} / ${src.clicks_right.toLocaleString()} / ${src.clicks_middle.toLocaleString()}`, n: `${src.clicks_total.toLocaleString()} clics totales` },
-            { k: "Distancia de la rueda (scroll)", v: fmtMeters(src.scroll_meters), n: "Desplazamiento vertical y horizontal" },
-            { k: "Racha más larga inactivo", v: fmtDuration(src.longest_idle_seconds), n: `${fmtDuration(src.idle_seconds)} inactivo en total` },
-            { k: "Proporción juegos / código", v: ratio, n: `Tiempo activo: ${fmtDuration(src.active_seconds)}` }
-          ]
-        };
-      });
-
-      renderTelemetry(activeRangeKey);
-    }
-
-    async function fetchActivityWatchStats() {
-      try {
-        const res = await fetch("./stats.json", { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
-        applyActivityWatchStats(data);
-      } catch (_) {}
-    }
-
-    document.querySelectorAll(".range-tab").forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeRangeKey = btn.dataset.range;
-        renderTelemetry(activeRangeKey);
-      });
-    });
-
-    // Initialize Logger (default middle tab) + instant snapshot + live music & AW hydration
-    renderNowPlaying(INITIAL_MUSIC_SNAPSHOT.nowTrack);
-    renderTopArtists("month");
-    renderRecentListens(INITIAL_MUSIC_SNAPSHOT.listens);
-    document.getElementById("kpiScrobbles").textContent = INITIAL_MUSIC_SNAPSHOT.scrobbleCount.toLocaleString();
-    document.getElementById("kpiScrobbleSub").textContent = `~${Math.round((INITIAL_MUSIC_SNAPSHOT.scrobbleCount * 3.35) / 60).toLocaleString()}h est. · usuario: ${LB_USER}`;
-    renderTelemetry("today");
+    /* INIT */
     resizeCanvas();
-    fetchNowPlaying().then(fetchListenBrainzData);
+    renderActivityRange("today");
     fetchActivityWatchStats();
+    fetchNowPlaying().then(fetchListenBrainzData);
     setInterval(fetchNowPlaying, 20000);
     setInterval(fetchActivityWatchStats, 30000);
     window.addEventListener("resize", resizeCanvas);
   </script>
 </body>
+
 </html>
