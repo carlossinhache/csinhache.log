@@ -1,6 +1,7 @@
 # Live generated telemetry & synced blog feed (synced directly to VPS, never committed)
 stats.json
 posts.json
+blog/media/
 *.tmp
 
 # Python bytecode
