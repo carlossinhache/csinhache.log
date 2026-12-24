@@ -288,8 +288,8 @@ def extract_week_heatmap(
     cols: int = 64,
     rows: int = 18,
 ) -> dict:
-    """Aggregate current calendar week's desktop cursor/click points into a compact 64x18 heatmap."""
-    grid: Dict[Tuple[int, int], float] = {}
+    """Aggregate current calendar week's desktop click points into a raw 64x18 count grid."""
+    grid: Dict[Tuple[int, int], int] = {}
     clicks = 0
     samples = 0
 
@@ -305,17 +305,15 @@ def extract_week_heatmap(
         for pt in trail:
             if not (isinstance(pt, list) and len(pt) >= 3):
                 continue
+            samples += 1
+            if int(pt[2]) != 1:
+                continue
             x = float(pt[0])
             y = float(pt[1])
-            is_click = int(pt[2]) == 1
             col = min(cols - 1, max(0, int(x * cols)))
             row = min(rows - 1, max(0, int(y * rows)))
-            samples += 1
-            if is_click:
-                clicks += 1
-                grid[(col, row)] = grid.get((col, row), 0.0) + 1.0
-            else:
-                grid[(col, row)] = grid.get((col, row), 0.0) + 0.08
+            clicks += 1
+            grid[(col, row)] = grid.get((col, row), 0) + 1
 
     if not grid:
         return {
@@ -323,17 +321,11 @@ def extract_week_heatmap(
             "cols": cols,
             "rows": rows,
             "clicks": 0,
-            "samples": 0,
+            "samples": samples,
             "cells": [],
         }
 
-    # Log-scale normalization so peak hotspots don't wash out secondary zones
-    logged = {k: math.log1p(v) for k, v in grid.items()}
-    max_val = max(logged.values()) or 1.0
-    cells = [
-        [col, row, max(1, min(100, round((val / max_val) * 100)))]
-        for (col, row), val in sorted(logged.items())
-    ]
+    cells = [[col, row, count] for (col, row), count in sorted(grid.items())]
 
     return {
         "week_start": week_start_label,

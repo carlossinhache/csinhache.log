@@ -1351,13 +1351,14 @@
     let playIndex = 0;
     let lastTickMs = 0;
 
-    // 256-entry RGBA palette lookup table matching csinhache.log theme (#751CB4 -> #B339EC -> #FFB570 -> #FFF4E2)
+    // 256-entry RGBA palette lookup table matching csinhache.log theme (transparent -> #751CB4 -> #B339EC -> #FFB570 -> #FFF4E2)
     const HEAT_PALETTE = (() => {
       const stops = [
         [0.00, [50, 41, 71, 0]],
-        [0.18, [117, 28, 180, 120]],
-        [0.45, [179, 57, 236, 190]],
-        [0.76, [255, 181, 112, 235]],
+        [0.18, [117, 28, 180, 55]],
+        [0.42, [149, 57, 224, 155]],
+        [0.68, [179, 57, 236, 215]],
+        [0.88, [255, 181, 112, 245]],
         [1.00, [255, 244, 226, 255]]
       ];
       const lut = new Uint8ClampedArray(256 * 4);
@@ -1380,7 +1381,7 @@
     })();
 
     const heatOffscreen = document.createElement("canvas");
-    const heatCtx = heatOffscreen.getContext("2d", { willReadFrequently: true });
+    const heatCtx = heatOffscreen.getContext("2d");
 
     function updateStageReadout() {
       if (!awData || !awData.today) return;
@@ -1430,54 +1431,74 @@
       const hm = weekHeatmap;
       if (!hm || !Array.isArray(hm.cells) || !hm.cells.length) return;
 
-      const ow = Math.max(120, Math.round(w * 0.5));
-      const oh = Math.max(40, Math.round(h * 0.5));
-      if (heatOffscreen.width !== ow || heatOffscreen.height !== oh) {
-        heatOffscreen.width = ow;
-        heatOffscreen.height = oh;
-      }
-      heatCtx.clearRect(0, 0, ow, oh);
-
       const cols = hm.cols || 64;
       const rows = hm.rows || 18;
-      const cellW = ow / cols;
-      const cellH = oh / rows;
-      const radius = Math.max(12, Math.min(cellW, cellH) * 2.25);
-
+      // Float32 density accumulation avoids 8-bit alpha clipping/saturation
+      const raw = new Float32Array(cols * rows);
       for (let i = 0; i < hm.cells.length; i++) {
-        const [col, row, weight] = hm.cells[i];
-        const cx = (col + 0.5) * cellW;
-        const cy = (row + 0.5) * cellH;
-        const alpha = Math.min(1, Math.max(0.06, (weight / 100) * 0.65));
-        const grad = heatCtx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-        grad.addColorStop(0, `rgba(255,255,255,${alpha.toFixed(3)})`);
-        grad.addColorStop(1, "rgba(255,255,255,0)");
-        heatCtx.fillStyle = grad;
-        heatCtx.beginPath();
-        heatCtx.arc(cx, cy, radius, 0, Math.PI * 2);
-        heatCtx.fill();
+        const [col, row, count] = hm.cells[i];
+        if (col >= 0 && col < cols && row >= 0 && row < rows) {
+          raw[row * cols + col] = count;
+        }
       }
 
-      const imgData = heatCtx.getImageData(0, 0, ow, oh);
-      const px = imgData.data;
-      let peakAlpha = 1;
-      for (let i = 3; i < px.length; i += 4) {
-        if (px[i] > peakAlpha) peakAlpha = px[i];
+      // Separable Gaussian blur (kernel [1, 4, 6, 4, 1] / 16) on Float32 grid
+      const k = [1, 4, 6, 4, 1];
+      const tmp = new Float32Array(cols * rows);
+      const blur = new Float32Array(cols * rows);
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          let sum = 0, wt = 0;
+          for (let d = -2; d <= 2; d++) {
+            const cc = c + d;
+            if (cc >= 0 && cc < cols) { sum += raw[r * cols + cc] * k[d + 2]; wt += k[d + 2]; }
+          }
+          tmp[r * cols + c] = sum / wt;
+        }
       }
-      const scale = 255 / peakAlpha;
-      for (let i = 0; i < px.length; i += 4) {
-        const a = px[i + 3];
-        if (a === 0) continue;
-        const idx = Math.min(255, Math.round(a * scale)) * 4;
-        px[i + 0] = HEAT_PALETTE[idx + 0];
-        px[i + 1] = HEAT_PALETTE[idx + 1];
-        px[i + 2] = HEAT_PALETTE[idx + 2];
-        px[i + 3] = HEAT_PALETTE[idx + 3];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          let sum = 0, wt = 0;
+          for (let d = -2; d <= 2; d++) {
+            const rr = r + d;
+            if (rr >= 0 && rr < rows) { sum += tmp[rr * cols + c] * k[d + 2]; wt += k[d + 2]; }
+          }
+          blur[r * cols + c] = sum / wt;
+        }
+      }
+
+      // Robust scale: use 99th percentile so peaks glow gold while background stays transparent
+      const nz = [];
+      for (let i = 0; i < blur.length; i++) if (blur[i] > 0) nz.push(blur[i]);
+      if (!nz.length) return;
+      nz.sort((a, b) => a - b);
+      const floorVal = nz[Math.floor(nz.length * 0.15)] * 0.6;
+      const ceilVal = Math.max(floorVal + 1e-4, nz[Math.min(nz.length - 1, Math.floor(nz.length * 0.985))]);
+
+      if (heatOffscreen.width !== cols || heatOffscreen.height !== rows) {
+        heatOffscreen.width = cols;
+        heatOffscreen.height = rows;
+      }
+      const imgData = heatCtx.createImageData(cols, rows);
+      const px = imgData.data;
+
+      for (let i = 0; i < blur.length; i++) {
+        const v = blur[i];
+        if (v <= floorVal) continue;
+        const linear = Math.min(1, Math.max(0, (v - floorVal) / (ceilVal - floorVal)));
+        // Contrast curve keeps subtle activity deep violet and isolates real click hotspots
+        const curved = Math.pow(linear, 1.35);
+        const idx = Math.min(255, Math.round(curved * 255)) * 4;
+        px[i * 4 + 0] = HEAT_PALETTE[idx + 0];
+        px[i * 4 + 1] = HEAT_PALETTE[idx + 1];
+        px[i * 4 + 2] = HEAT_PALETTE[idx + 2];
+        px[i * 4 + 3] = HEAT_PALETTE[idx + 3];
       }
       heatCtx.putImageData(imgData, 0, 0);
 
       ctx.save();
       ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(heatOffscreen, 0, 0, w, h);
       ctx.restore();
     }
