@@ -11,6 +11,7 @@ window titles and URLs, writes rolled-up numeric counters + sanitized categories
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
 import sys
@@ -280,6 +281,70 @@ def extract_mouse_trail(inp_events: List[dict], max_points: int = 180) -> List[L
     return points
 
 
+def extract_week_heatmap(
+    inp_events: List[dict],
+    week_start_utc: datetime,
+    week_start_label: str,
+    cols: int = 64,
+    rows: int = 18,
+) -> dict:
+    """Aggregate current calendar week's desktop cursor/click points into a compact 64x18 heatmap."""
+    grid: Dict[Tuple[int, int], float] = {}
+    clicks = 0
+    samples = 0
+
+    for ev in inp_events:
+        try:
+            if parse_ts(ev["timestamp"]) < week_start_utc:
+                continue
+        except Exception:
+            continue
+        trail = (ev.get("data") or {}).get("trail")
+        if not isinstance(trail, list):
+            continue
+        for pt in trail:
+            if not (isinstance(pt, list) and len(pt) >= 3):
+                continue
+            x = float(pt[0])
+            y = float(pt[1])
+            is_click = int(pt[2]) == 1
+            col = min(cols - 1, max(0, int(x * cols)))
+            row = min(rows - 1, max(0, int(y * rows)))
+            samples += 1
+            if is_click:
+                clicks += 1
+                grid[(col, row)] = grid.get((col, row), 0.0) + 1.0
+            else:
+                grid[(col, row)] = grid.get((col, row), 0.0) + 0.08
+
+    if not grid:
+        return {
+            "week_start": week_start_label,
+            "cols": cols,
+            "rows": rows,
+            "clicks": 0,
+            "samples": 0,
+            "cells": [],
+        }
+
+    # Log-scale normalization so peak hotspots don't wash out secondary zones
+    logged = {k: math.log1p(v) for k, v in grid.items()}
+    max_val = max(logged.values()) or 1.0
+    cells = [
+        [col, row, max(1, min(100, round((val / max_val) * 100)))]
+        for (col, row), val in sorted(logged.items())
+    ]
+
+    return {
+        "week_start": week_start_label,
+        "cols": cols,
+        "rows": rows,
+        "clicks": clicks,
+        "samples": samples,
+        "cells": cells,
+    }
+
+
 def read_system_uptime_seconds() -> int:
     try:
         raw = Path("/proc/uptime").read_text(encoding="utf-8").split()[0]
@@ -307,9 +372,14 @@ def main() -> int:
     now_utc = now_local.astimezone(timezone.utc)
     start_today = now_local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc)
     start_week = (now_local - timedelta(days=7)).astimezone(timezone.utc)
+    start_current_week_local = (now_local - timedelta(days=now_local.weekday())).replace(
+        hour=0, minute=0, second=0, microsecond=0
+    )
+    start_current_week = start_current_week_local.astimezone(timezone.utc)
     start_all = datetime(2020, 1, 1, tzinfo=timezone.utc)
 
     today_inp = fetch_events(inp_bucket, start_today, now_utc)
+    week_inp = fetch_events(inp_bucket, start_week, now_utc)
     today_stats = summarize_range(
         fetch_events(win_bucket, start_today, now_utc),
         fetch_events(afk_bucket, start_today, now_utc),
@@ -318,12 +388,16 @@ def main() -> int:
     )
     mouse_trail = extract_mouse_trail(today_inp, max_points=180)
     if not mouse_trail:
-        recent_inp = fetch_events(inp_bucket, start_week, now_utc, limit=100)
-        mouse_trail = extract_mouse_trail(recent_inp, max_points=180)
+        mouse_trail = extract_mouse_trail(week_inp[:100], max_points=180)
+    week_heatmap = extract_week_heatmap(
+        week_inp,
+        start_current_week,
+        start_current_week_local.strftime("%Y-%m-%d"),
+    )
     week_stats = summarize_range(
         fetch_events(win_bucket, start_week, now_utc),
         fetch_events(afk_bucket, start_week, now_utc),
-        fetch_events(inp_bucket, start_week, now_utc),
+        week_inp,
         local_tz,
     )
     all_stats = summarize_range(
@@ -344,6 +418,7 @@ def main() -> int:
         "right_now": detect_right_now(win_bucket, afk_bucket, now_utc),
         "system_uptime_seconds": read_system_uptime_seconds(),
         "mouse_trail": mouse_trail,
+        "week_heatmap": week_heatmap,
         "today": today_stats,
         "week": week_stats,
         "all": all_stats,

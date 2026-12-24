@@ -68,20 +68,35 @@ OUT_PATH = Path(
         "/home/carlossinhache/Projects/csinhache.log/posts.json",
     )
 )
+BLOG_DIR = Path(
+    os.getenv(
+        "CSINHACHE_LOG_BLOG_DIR",
+        "/home/carlossinhache/Projects/csinhache.log/blog",
+    )
+)
 MEDIA_DIR = Path(
     os.getenv(
         "CSINHACHE_LOG_MEDIA_DIR",
-        "/home/carlossinhache/Projects/csinhache.log/blog/media",
+        str(BLOG_DIR / "media"),
     )
 )
+SITE_ORIGIN = os.getenv(
+    "CSINHACHE_SITE_ORIGIN",
+    "https://log.carlossinhache.lol",
+).rstrip("/")
 VPS_POSTS_TARGET = os.getenv(
     "VPS_POSTS_TARGET",
     "vps:/var/www/csinhache.log/posts.json",
+)
+VPS_BLOG_TARGET = os.getenv(
+    "VPS_BLOG_TARGET",
+    "vps:/var/www/csinhache.log/blog/",
 )
 VPS_MEDIA_TARGET = os.getenv(
     "VPS_MEDIA_TARGET",
     "vps:/var/www/csinhache.log/blog/media/",
 )
+GENERATED_MARKER = ".csinhache-generated"
 
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".avif", ".bmp"}
 SKIP_VAULT_DIRS = {".obsidian", ".trash", ".git"}
@@ -630,7 +645,7 @@ def markdown_to_html(
             label = alias.strip() or base_target
             slug = published_slug_map.get(base_target.lower())
             if slug:
-                return stash(f'<a class="wikilink-internal" href="#{html.escape(slug, quote=True)}">{html.escape(label)}</a>')
+                return stash(f'<a class="wikilink-internal" href="../{html.escape(slug, quote=True)}/">{html.escape(label)}</a>')
             return stash(f'<span class="wikilink">{html.escape(label)}</span>')
 
         seg = re.sub(r"\[\[([^\]]+)\]\]", repl_wikilink, seg)
@@ -690,6 +705,238 @@ def format_es_date(dt: datetime) -> str:
     return f"{dt.day} {ES_MONTHS[dt.month]} {dt.year}"
 
 
+def extract_excerpt(rendered_html: str, max_len: int = 165) -> str:
+    """Create a clean plain-text OpenGraph / meta description excerpt from rendered HTML."""
+    # Remove code blocks and tags
+    text = re.sub(r"<pre\b[^>]*>[\s\S]*?</pre>", " ", rendered_html, flags=re.IGNORECASE)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = html.unescape(text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) <= max_len:
+        return text
+    cut = text[: max_len - 1].rsplit(" ", 1)[0].rstrip(".,;: ")
+    return (cut or text[: max_len - 1]) + "…"
+
+
+def extract_first_og_image(rendered_html: str) -> str:
+    """Return absolute URL of the first image in the post, or fallback site OG card."""
+    m = re.search(r'<img\b[^>]*\bsrc="([^"]+)"', rendered_html, re.IGNORECASE)
+    if m:
+        src = html.unescape(m.group(1)).strip()
+        if re.match(r"^https?://", src, re.IGNORECASE):
+            return src
+        if src.startswith("./media/"):
+            return f"{SITE_ORIGIN}/blog/{src[2:]}"
+        if src.startswith("../media/"):
+            return f"{SITE_ORIGIN}/blog/{src[3:]}"
+    return f"{SITE_ORIGIN}/assets/og-card.png"
+
+
+def render_static_post_page(
+    post: dict,
+    older_post: Optional[dict],
+    newer_post: Optional[dict],
+) -> str:
+    """Render a standalone clean-URL HTML page at blog/<slug>/index.html with full OpenGraph & post nav."""
+    slug = post["slug"]
+    title = post["title"]
+    date_label = post["date"]
+    iso_date = post["iso_date"]
+    excerpt = post.get("excerpt") or f"{title} — csinhache.log"
+    canonical = f"{SITE_ORIGIN}/blog/{slug}/"
+    og_image = post.get("og_image") or f"{SITE_ORIGIN}/assets/og-card.png"
+    is_default_og = og_image.endswith("/assets/og-card.png")
+
+    # Adjust relative media paths from ./media/ (blog root) -> ../media/ (blog/<slug>/)
+    body_html = post["html"].replace('src="./media/', 'src="../media/')
+
+    nav_parts: List[str] = []
+    if older_post:
+        nav_parts.append(
+            f'<a class="post-nav-link prev" href="../{html.escape(older_post["slug"], quote=True)}/">'
+            f'<span class="post-nav-dir">← Anterior</span>'
+            f'<span class="post-nav-title">{html.escape(older_post["title"])}</span>'
+            f"</a>"
+        )
+    if newer_post:
+        nav_parts.append(
+            f'<a class="post-nav-link next" href="../{html.escape(newer_post["slug"], quote=True)}/">'
+            f'<span class="post-nav-dir">Siguiente →</span>'
+            f'<span class="post-nav-title">{html.escape(newer_post["title"])}</span>'
+            f"</a>"
+        )
+    nav_html = (
+        f'\n        <nav class="post-nav" aria-label="Navegación entre publicaciones">\n'
+        f"          {''.join(nav_parts)}\n"
+        f"        </nav>"
+        if nav_parts
+        else ""
+    )
+
+    og_dim_meta = (
+        '\n  <meta property="og:image:width" content="1200" />'
+        '\n  <meta property="og:image:height" content="630" />'
+        if is_default_og
+        else ""
+    )
+
+    e_title = html.escape(title, quote=True)
+    e_desc = html.escape(excerpt, quote=True)
+    e_url = html.escape(canonical, quote=True)
+    e_img = html.escape(og_image, quote=True)
+    e_date = html.escape(date_label, quote=True)
+    e_iso = html.escape(iso_date, quote=True)
+
+    return f"""<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{e_title} — csinhache.log</title>
+  <meta name="description" content="{e_desc}" />
+  <link rel="canonical" href="{e_url}" />
+  <meta property="og:site_name" content="csinhache.log" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="{e_title}" />
+  <meta property="og:description" content="{e_desc}" />
+  <meta property="og:url" content="{e_url}" />
+  <meta property="og:image" content="{e_img}" />{og_dim_meta}
+  <meta property="og:locale" content="es_MX" />
+  <meta property="article:published_time" content="{e_iso}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{e_title}" />
+  <meta name="twitter:description" content="{e_desc}" />
+  <meta name="twitter:image" content="{e_img}" />
+  <link rel="icon" type="image/png" href="../../assets/favicon.png" />
+  <script>
+    (function () {{
+      try {{
+        var saved = localStorage.getItem("csinhache_theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      }} catch (e) {{ }}
+    }})();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="../blog.css" />
+</head>
+
+<body>
+  <header class="site-header" role="banner">
+    <div class="wrapper header-inner">
+      <a class="site-title" href="../../">csinhache.log</a>
+      <nav class="site-nav" aria-label="Navegación del sitio">
+        <a href="../../">Logger</a>
+        <a href="../../#portfolio">Portafolio</a>
+        <button type="button" class="theme-toggle" id="themeToggle" aria-label="Cambiar modo oscuro">◐ Dark mode</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-content" aria-label="Contenido">
+    <div class="wrapper">
+      <article class="post-reader">
+        <a class="back-link" href="../">← Regresar</a>
+        <time class="post-meta" datetime="{e_iso}">{e_date}</time>
+        <h1 class="post-title">{e_title}</h1>
+        <div class="post-content" id="readerBody">
+{body_html}
+        </div>{nav_html}
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrapper footer-inner">
+      <span>csinhache.log / blog</span>
+      <span>Sincronizado de mis notas diarias</span>
+    </div>
+  </footer>
+
+  <div class="img-lightbox" id="imgLightbox" aria-hidden="true">
+    <img id="imgLightboxImg" src="" alt="" />
+  </div>
+
+  <script>
+    const themeToggleBtn = document.getElementById("themeToggle");
+    function applyTheme(mode) {{
+      const next = mode === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      try {{ localStorage.setItem("csinhache_theme", next); }} catch (_) {{ }}
+      if (themeToggleBtn) {{
+        themeToggleBtn.textContent = next === "dark" ? "☀ Light mode" : "◐ Dark mode";
+      }}
+    }}
+    if (themeToggleBtn) {{
+      applyTheme(document.documentElement.getAttribute("data-theme") || "light");
+      themeToggleBtn.addEventListener("click", () => {{
+        const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }});
+    }}
+
+    const lightbox = document.getElementById("imgLightbox");
+    const lightboxImg = document.getElementById("imgLightboxImg");
+    document.getElementById("readerBody").addEventListener("click", (e) => {{
+      const img = e.target.closest("img.md-img");
+      if (!img) return;
+      lightboxImg.src = img.src;
+      lightboxImg.alt = img.alt || "";
+      lightbox.classList.add("open");
+      lightbox.setAttribute("aria-hidden", "false");
+    }});
+    function closeLightbox() {{
+      lightbox.classList.remove("open");
+      lightbox.setAttribute("aria-hidden", "true");
+    }}
+    lightbox.addEventListener("click", closeLightbox);
+    window.addEventListener("keydown", (e) => {{
+      if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+    }});
+  </script>
+</body>
+
+</html>
+"""
+
+
+def write_and_prune_post_pages(posts: List[dict]) -> int:
+    """Write clean-URL blog/<slug>/index.html pages and prune unpublished generated post dirs."""
+    BLOG_DIR.mkdir(parents=True, exist_ok=True)
+    active_slugs = {p["slug"] for p in posts}
+
+    for idx, post in enumerate(posts):
+        newer = posts[idx - 1] if idx > 0 else None
+        older = posts[idx + 1] if idx + 1 < len(posts) else None
+        page_html = render_static_post_page(post, older_post=older, newer_post=newer)
+
+        post_dir = BLOG_DIR / post["slug"]
+        post_dir.mkdir(parents=True, exist_ok=True)
+        (post_dir / GENERATED_MARKER).write_text("auto-generated by sync_obsidian_blog.py\n", encoding="utf-8")
+
+        out_html = post_dir / "index.html"
+        if not out_html.exists() or out_html.read_text(encoding="utf-8", errors="replace") != page_html:
+            tmp = out_html.with_suffix(".html.tmp")
+            tmp.write_text(page_html, encoding="utf-8")
+            os.replace(tmp, out_html)
+
+    # Prune only previously generated post directories that are no longer public
+    for entry in list(BLOG_DIR.iterdir()):
+        if not entry.is_dir():
+            continue
+        if entry.name == "media" or entry.name in active_slugs:
+            continue
+        if (entry / GENERATED_MARKER).exists():
+            shutil.rmtree(entry, ignore_errors=True)
+
+    return len(posts)
+
+
 def collect_posts(media: VaultMediaResolver) -> List[dict]:
     if not NOTES_DIR.exists():
         print(f"[sync_obsidian_blog] Notes dir not found: {NOTES_DIR}", file=sys.stderr)
@@ -731,9 +978,12 @@ def collect_posts(media: VaultMediaResolver) -> List[dict]:
                 dt,
                 {
                     "slug": slug,
+                    "url": f"./{slug}/",
                     "date": date_label,
                     "iso_date": dt.strftime("%Y-%m-%d"),
                     "title": title,
+                    "excerpt": extract_excerpt(rendered_html),
+                    "og_image": extract_first_og_image(rendered_html),
                     "html": rendered_html,
                 },
             )
@@ -767,6 +1017,7 @@ def main() -> int:
     media = VaultMediaResolver(VAULT_DIR, MEDIA_DIR)
     posts = collect_posts(media)
     media.write_and_prune_local()
+    pages_written = write_and_prune_post_pages(posts)
 
     payload = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -782,7 +1033,7 @@ def main() -> int:
     tmp_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp_path, OUT_PATH)
 
-    # Sync media directory BEFORE posts.json so new image URLs never 404
+    # 1. Sync media directory FIRST so new image URLs never 404
     media_synced = False
     if VPS_MEDIA_TARGET:
         media_synced, err = rsync_to_vps(
@@ -793,6 +1044,26 @@ def main() -> int:
         if not media_synced:
             print(f"[sync_obsidian_blog] VPS media sync skipped ({err})", file=sys.stderr)
 
+    # 2. Sync generated clean-URL per-post pages (without touching blog/index.html, blog.css, or media/)
+    pages_synced = False
+    if VPS_BLOG_TARGET:
+        pages_synced, err = rsync_to_vps(
+            str(BLOG_DIR) + "/",
+            VPS_BLOG_TARGET,
+            extra_args=[
+                "-a",
+                "--delete",
+                "--exclude=/index.html",
+                "--exclude=/blog.css",
+                "--exclude=/media/",
+                "--exclude=.csinhache-generated",
+                "--chmod=D755,F644",
+            ],
+        )
+        if not pages_synced:
+            print(f"[sync_obsidian_blog] VPS pages sync skipped ({err})", file=sys.stderr)
+
+    # 3. Sync posts.json index last
     posts_synced = False
     if VPS_POSTS_TARGET:
         posts_synced, err = rsync_to_vps(
@@ -805,7 +1076,8 @@ def main() -> int:
 
     print(
         f"[sync_obsidian_blog] Wrote {OUT_PATH} "
-        f"(posts={len(posts)}, media={len(media.staged)}, media_sync={media_synced}, posts_sync={posts_synced})"
+        f"(posts={len(posts)}, pages={pages_written}, media={len(media.staged)}, "
+        f"media_sync={media_synced}, pages_sync={pages_synced}, posts_sync={posts_synced})"
     )
     return 0
 

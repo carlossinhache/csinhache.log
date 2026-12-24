@@ -5,6 +5,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Blog — csinhache.log</title>
+  <meta name="description" content="No sé cómo llegaste aquí. Notas diarias sincronizadas desde Obsidian." />
+  <link rel="canonical" href="https://log.carlossinhache.lol/blog/" />
+  <meta property="og:site_name" content="csinhache.log" />
+  <meta property="og:title" content="Blog — csinhache.log" />
+  <meta property="og:description" content="No sé cómo llegaste aquí. Notas diarias sincronizadas desde Obsidian." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://log.carlossinhache.lol/blog/" />
+  <meta property="og:image" content="https://log.carlossinhache.lol/assets/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="es_MX" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Blog — csinhache.log" />
+  <meta name="twitter:description" content="No sé cómo llegaste aquí. Notas diarias sincronizadas desde Obsidian." />
+  <meta name="twitter:image" content="https://log.carlossinhache.lol/assets/og-card.png" />
   <link rel="icon" type="image/png" href="../assets/favicon.png" />
   <script>
     (function () {
@@ -20,562 +35,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
-  <style>
-    :root {
-      --paper: #F7F6FC;
-      --paper-elev: #EFEDF8;
-      --ink: #751CB4;
-      --vivid: #B339EC;
-      --deep: #1E162F;
-      --indigo: #453B73;
-      --amethyst: #635080;
-      --lavender: #CAC7ED;
-      --pre-bg: #1E162F;
-      --sel-bg: #751CB4;
-      --sel-fg: #F7F6FC;
-      --rule: 1px dotted var(--ink);
-      --font-sans: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    [data-theme="dark"] {
-      --paper: #161024;
-      --paper-elev: #211936;
-      --ink: #C87BFF;
-      --vivid: #B339EC;
-      --deep: #F1EFFB;
-      --indigo: #CAC7ED;
-      --amethyst: #A79FCC;
-      --pre-bg: #0E0A18;
-      --sel-bg: #B339EC;
-      --sel-fg: #FFFFFF;
-      --rule: 1px dotted rgba(200, 123, 255, 0.45);
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
-
-    ::selection {
-      background: var(--sel-bg);
-      color: var(--sel-fg);
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      background: var(--paper);
-      color: var(--deep);
-      font-family: var(--font-sans);
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
-    }
-
-    a {
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    a:hover {
-      color: var(--vivid);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .wrapper {
-      max-width: 740px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    /* Ultra-clean Minima / geohot-style top header */
-    .site-header {
-      border-bottom: var(--rule);
-      min-height: 56px;
-      display: flex;
-      align-items: center;
-    }
-
-    .header-inner {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 0;
-    }
-
-    .site-title {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      color: var(--deep);
-    }
-
-    .site-title:hover {
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    .site-nav {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-    }
-
-    .site-nav a {
-      color: var(--amethyst);
-    }
-
-    .site-nav a:hover {
-      color: var(--ink);
-    }
-
-    .theme-toggle {
-      appearance: none;
-      border: var(--rule);
-      background: transparent;
-      color: var(--amethyst);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 3px 8px;
-      cursor: pointer;
-    }
-
-    .theme-toggle:hover {
-      color: var(--ink);
-      border-style: solid;
-    }
-
-    /* Main reading area */
-    .page-content {
-      padding: 36px 0 64px;
-    }
-
-    .home-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .post-list-heading {
-      margin: 0;
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: var(--deep);
-    }
-
-    .blog-tagline {
-      margin: 6px 0 0;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--amethyst);
-      line-height: 1.45;
-    }
-
-    .nerd-sprite {
-      width: 60px;
-      height: 60px;
-      flex: none;
-      object-fit: contain;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-    }
-
-    .post-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .post-list>li {
-      padding: 14px 0;
-    }
-
-    .post-list>li+li {
-      border-top: var(--rule);
-    }
-
-    .post-meta {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--amethyst);
-      margin-bottom: 3px;
-    }
-
-    .post-link {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.25;
-      color: var(--ink);
-      display: inline-block;
-    }
-
-    .empty-state {
-      padding: 20px 0;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.7;
-      color: var(--amethyst);
-    }
-
-    .empty-state code {
-      background: var(--paper-elev);
-      border: var(--rule);
-      padding: 1px 5px;
-      color: var(--ink);
-    }
-
-    /* Single-post reading view */
-    .post-reader {
-      display: none;
-    }
-
-    .post-reader.open {
-      display: block;
-    }
-
-    .back-link {
-      display: inline-block;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--ink);
-      border: var(--rule);
-      padding: 5px 11px;
-      margin-bottom: 24px;
-    }
-
-    .back-link:hover {
-      background: var(--ink);
-      color: var(--paper);
-      border-style: solid;
-      text-decoration: none;
-    }
-
-    .post-title {
-      margin: 6px 0 22px;
-      font-size: clamp(28px, 4.2vw, 38px);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.1;
-      color: var(--deep);
-    }
-
-    .post-content {
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    .post-content p {
-      margin: 0 0 18px;
-      font-size: 16.5px;
-      line-height: 1.72;
-      color: var(--deep);
-    }
-
-    .post-content h1,
-    .post-content h2,
-    .post-content h3,
-    .post-content h4,
-    .post-content h5,
-    .post-content h6 {
-      margin: 28px 0 12px;
-      color: var(--ink);
-      letter-spacing: -0.025em;
-      line-height: 1.22;
-      font-weight: 800;
-    }
-
-    .post-content h1 { font-size: 1.75em; }
-    .post-content h2 { font-size: 1.45em; border-bottom: var(--rule); padding-bottom: 5px; }
-    .post-content h3 { font-size: 1.22em; }
-    .post-content h4 { font-size: 1.06em; }
-    .post-content h5 { font-size: 0.96em; color: var(--indigo); }
-    .post-content h6 { font-size: 0.88em; color: var(--amethyst); text-transform: uppercase; letter-spacing: 0.04em; }
-
-    .post-content hr {
-      border: 0;
-      border-top: var(--rule);
-      margin: 28px 0;
-    }
-
-    .post-content strong {
-      font-weight: 700;
-    }
-
-    .post-content s,
-    .post-content del {
-      color: var(--amethyst);
-      text-decoration-thickness: 1.5px;
-    }
-
-    .post-content mark {
-      background: rgba(179, 57, 236, 0.2);
-      color: var(--deep);
-      padding: 0 3px;
-      border-radius: 2px;
-    }
-
-    [data-theme="dark"] .post-content mark {
-      background: rgba(200, 123, 255, 0.28);
-    }
-
-    .post-content ul,
-    .post-content ol {
-      margin: 0 0 18px;
-      padding-left: 24px;
-      font-size: 16.5px;
-      line-height: 1.7;
-    }
-
-    .post-content li + li {
-      margin-top: 4px;
-    }
-
-    .post-content li > ul,
-    .post-content li > ol {
-      margin: 6px 0 6px;
-    }
-
-    .post-content ul.task-list {
-      list-style: none;
-      padding-left: 4px;
-    }
-
-    .post-content li.task-item {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .post-content li.task-item > p {
-      margin: 0;
-    }
-
-    .post-content li.task-item.is-done {
-      color: var(--amethyst);
-      text-decoration: line-through;
-    }
-
-    .post-content .task-checkbox {
-      accent-color: var(--ink);
-      width: 14px;
-      height: 14px;
-      flex: none;
-      transform: translateY(2px);
-      cursor: default;
-    }
-
-    .post-content blockquote {
-      margin: 0 0 18px;
-      padding: 10px 15px;
-      border-left: 3px solid var(--ink);
-      background: rgba(117, 28, 180, 0.05);
-      color: var(--indigo);
-    }
-
-    [data-theme="dark"] .post-content blockquote {
-      background: rgba(200, 123, 255, 0.08);
-    }
-
-    .post-content blockquote p:last-child {
-      margin-bottom: 0;
-    }
-
-    /* Obsidian callouts */
-    .post-content .callout {
-      margin: 0 0 18px;
-      padding: 11px 15px;
-      border: 1px solid rgba(117, 28, 180, 0.22);
-      border-left: 3.5px solid var(--callout-accent, var(--ink));
-      background: var(--paper-elev);
-      border-radius: 3px;
-    }
-
-    .post-content .callout-note { --callout-accent: var(--ink); }
-    .post-content .callout-info { --callout-accent: #5C6BC0; }
-    .post-content .callout-tip { --callout-accent: #2E9E76; }
-    .post-content .callout-success { --callout-accent: #2E9E76; }
-    .post-content .callout-warning { --callout-accent: #D9822B; }
-    .post-content .callout-danger { --callout-accent: #D6455D; }
-    .post-content .callout-example { --callout-accent: var(--vivid); }
-    .post-content .callout-quote { --callout-accent: var(--amethyst); }
-
-    .post-content .callout-title {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      color: var(--callout-accent, var(--ink));
-      margin-bottom: 6px;
-    }
-
-    .post-content details.callout > summary.callout-title {
-      cursor: pointer;
-      list-style: none;
-      margin-bottom: 0;
-    }
-
-    .post-content details.callout[open] > summary.callout-title {
-      margin-bottom: 8px;
-    }
-
-    .post-content details.callout > summary.callout-title::before {
-      content: "▸ ";
-    }
-
-    .post-content details.callout[open] > summary.callout-title::before {
-      content: "▾ ";
-    }
-
-    .post-content .callout-body > :last-child {
-      margin-bottom: 0;
-    }
-
-    /* Tables */
-    .post-content .table-wrap {
-      overflow-x: auto;
-      margin: 0 0 20px;
-    }
-
-    .post-content table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 14.5px;
-      line-height: 1.5;
-    }
-
-    .post-content th,
-    .post-content td {
-      border: var(--rule);
-      padding: 8px 11px;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    .post-content th {
-      background: var(--paper-elev);
-      color: var(--ink);
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 500;
-    }
-
-    /* Images */
-    .post-content img.md-img {
-      display: inline-block;
-      max-width: 100%;
-      height: auto;
-      vertical-align: middle;
-      border-radius: 3px;
-      border: var(--rule);
-      margin: 4px 6px 4px 0;
-      cursor: zoom-in;
-    }
-
-    .post-content p > img.md-img:only-child {
-      display: block;
-      margin: 14px 0;
-    }
-
-    .post-content .wikilink {
-      color: var(--indigo);
-      border-bottom: 1px dotted var(--amethyst);
-    }
-
-    .post-content .missing-media {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--amethyst);
-      background: var(--paper-elev);
-      border: var(--rule);
-      padding: 1px 6px;
-    }
-
-    /* Image lightbox */
-    .img-lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: rgba(14, 10, 24, 0.86);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      cursor: zoom-out;
-    }
-
-    .img-lightbox.open {
-      display: flex;
-    }
-
-    .img-lightbox img {
-      max-width: 92vw;
-      max-height: 90vh;
-      object-fit: contain;
-      border-radius: 3px;
-      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
-    }
-
-    .post-content pre {
-      margin: 0 0 18px;
-      padding: 13px 15px;
-      background: var(--pre-bg);
-      color: var(--lavender);
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      line-height: 1.55;
-      border-radius: 3px;
-    }
-
-    .post-content code {
-      font-family: var(--font-mono);
-      font-size: 13.5px;
-      background: var(--paper-elev);
-      border: var(--rule);
-      padding: 1px 5px;
-      color: var(--ink);
-    }
-
-    .post-content pre code {
-      background: transparent;
-      border: 0;
-      padding: 0;
-      color: inherit;
-    }
-
-    .post-content a {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    /* Minimal footer */
-    .site-footer {
-      border-top: var(--rule);
-      padding: 20px 0 36px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--amethyst);
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 10px;
-    }
-  </style>
+  <link rel="stylesheet" href="./blog.css" />
 </head>
 
 <body>
@@ -592,23 +52,14 @@
 
   <main class="page-content" aria-label="Contenido">
     <div class="wrapper">
-      <div id="listView">
-        <div class="home-head">
-          <div>
-            <h1 class="post-list-heading">Publicaciones</h1>
-            <p class="blog-tagline">No sé cómo llegaste aquí.</p>
-          </div>
+      <div class="home-head">
+        <div>
+          <h1 class="post-list-heading">Publicaciones</h1>
+          <p class="blog-tagline">No sé cómo llegaste aquí.</p>
         </div>
-
-        <ul class="post-list" id="postList"></ul>
       </div>
 
-      <article id="readerView" class="post-reader" aria-live="polite">
-        <a class="back-link" href="./" id="backLink">← Regresar</a>
-        <span class="post-meta" id="readerDate"></span>
-        <h1 class="post-title" id="readerTitle"></h1>
-        <div class="post-content" id="readerBody"></div>
-      </article>
+      <ul class="post-list" id="postList"></ul>
     </div>
   </main>
 
@@ -618,10 +69,6 @@
       <span>Sincronizado de mis notas diarias</span>
     </div>
   </footer>
-
-  <div class="img-lightbox" id="imgLightbox" aria-hidden="true">
-    <img id="imgLightboxImg" src="" alt="" />
-  </div>
 
   <script>
     const themeToggleBtn = document.getElementById("themeToggle");
@@ -641,9 +88,6 @@
       });
     }
 
-    let posts = [];
-    const listView = document.getElementById("listView");
-    const readerView = document.getElementById("readerView");
     const postList = document.getElementById("postList");
 
     function escapeHtml(str) {
@@ -652,7 +96,7 @@
       })[ch]);
     }
 
-    function renderList() {
+    function renderList(posts) {
       if (!posts.length) {
         postList.innerHTML = `
           <li class="empty-state">
@@ -666,65 +110,13 @@
       postList.innerHTML = posts.map(post => `
         <li>
           <span class="post-meta">${escapeHtml(post.date)}</span>
-          <a class="post-link" href="#${encodeURIComponent(post.slug)}">${escapeHtml(post.title)}</a>
+          <a class="post-link" href="./${encodeURIComponent(post.slug)}/">${escapeHtml(post.title)}</a>
         </li>
       `).join("");
     }
 
-    function syncRouteFromHash() {
-      const slug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
-      if (!slug) {
-        readerView.classList.remove("open");
-        listView.style.display = "block";
-        document.title = "Blog — csinhache.log";
-        return;
-      }
-
-      const post = posts.find(p => p.slug === slug);
-      if (!post) {
-        readerView.classList.remove("open");
-        listView.style.display = "block";
-        return;
-      }
-
-      document.getElementById("readerDate").textContent = post.date;
-      document.getElementById("readerTitle").textContent = post.title;
-      document.getElementById("readerBody").innerHTML = post.html || "";
-      document.title = `${post.title} — csinhache.log`;
-      listView.style.display = "none";
-      readerView.classList.add("open");
-      window.scrollTo(0, 0);
-    }
-
-    document.getElementById("backLink").addEventListener("click", (e) => {
-      e.preventDefault();
-      history.pushState(null, "", window.location.pathname);
-      syncRouteFromHash();
-    });
-
-    window.addEventListener("hashchange", syncRouteFromHash);
-
-    // Lightweight image zoom lightbox
-    const lightbox = document.getElementById("imgLightbox");
-    const lightboxImg = document.getElementById("imgLightboxImg");
-    document.getElementById("readerBody").addEventListener("click", (e) => {
-      const img = e.target.closest("img.md-img");
-      if (!img) return;
-      lightboxImg.src = img.src;
-      lightboxImg.alt = img.alt || "";
-      lightbox.classList.add("open");
-      lightbox.setAttribute("aria-hidden", "false");
-    });
-    function closeLightbox() {
-      lightbox.classList.remove("open");
-      lightbox.setAttribute("aria-hidden", "true");
-    }
-    lightbox.addEventListener("click", closeLightbox);
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
-    });
-
     async function loadPosts() {
+      let posts = [];
       try {
         const res = await fetch("../posts.json", { cache: "no-store" });
         if (res.ok) {
@@ -732,8 +124,15 @@
           posts = Array.isArray(data?.posts) ? data.posts : [];
         }
       } catch (_) { }
-      renderList();
-      syncRouteFromHash();
+
+      // Backwards-compat redirect for old #slug hash URLs
+      const legacySlug = decodeURIComponent(window.location.hash.replace(/^#/, ""));
+      if (legacySlug && posts.some(p => p.slug === legacySlug)) {
+        window.location.replace(`./${encodeURIComponent(legacySlug)}/`);
+        return;
+      }
+
+      renderList(posts);
     }
 
     loadPosts();
